@@ -1,5 +1,23 @@
 [
   {
+    "id": 13,
+    "date": "2026/12",
+    "icon": "fas fa-file-alt",
+    "type": "Publication",
+    "title": "Evaluating conversational LLMs for BIM querying in immersive environments",
+    "summary": "Accepted in the Journal of Information Technology in Construction (ITcon).",
+    "details": "Our paper 'Evaluating conversational LLMs for BIM querying in immersive environments', co-authored with Kyung-Eun Hwang and Inhan Kim, has been accepted for publication in the Journal of Information Technology in Construction (ITcon) and is now moving to copyediting and publication. The work evaluates conversational large language models for querying BIM data inside immersive XR environments, continuing the BIM-to-XR and conversational LLM research of my doctoral thesis.",
+    "importance": "high",
+    "images": [
+      {
+        "src": "assets/images/news/itcon-journal-about.png",
+        "alt": "Journal of Information Technology in Construction (ITcon) About page, showing ISSN 1874-4753, Diamond Open Access, and Web of Science Emerging Sources Citation Index with IF (2025): 3.4, Q2",
+        "caption": "Accepted in the Journal of Information Technology in Construction (ITcon), IF (2025): 3.4, Q2",
+        "fallback": "assets/images/covers/publication-cover.webp"
+      }
+    ]
+  },
+  {
     "id": 12,
     "date": "2026/10",
     "icon": "fas fa-file-alt",

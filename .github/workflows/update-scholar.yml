@@ -1,10 +1,20 @@
 name: Update Google Scholar metrics
 
 # Refreshes data/scholar.json - the profile metrics and each paper's "Cited by"
-# count - six times a day (every 4 hours) and pushes the change, which
-# republishes the GitHub Pages site. Because the numbers ship in
-# the repo, every visitor sees the same up-to-date figures - no browser cache
-# or localStorage involved.
+# count - and pushes the change, which republishes the GitHub Pages site.
+# Because the numbers ship in the repo, every visitor sees the same up-to-date
+# figures - no browser cache or localStorage involved.
+#
+# Why it is built this way:
+#   * Hourly schedule. GitHub treats cron as best effort and silently drops
+#     many scheduled runs (a 4-hourly cron here only ran 2-3 times a day), so
+#     asking every hour is what keeps the real gap between runs short.
+#   * Three readers in parallel. Google Scholar answers many Actions runner IPs
+#     with a captcha. Each matrix job gets its own runner, and so its own IP,
+#     so one run gets three independent chances instead of one.
+#   * Commits are authored as the repository owner (their GitHub noreply
+#     address), not as github-actions[bot], so the bot never shows up in the
+#     repository's contributor list.
 #
 # Note: GitHub disables scheduled workflows in repositories with no activity
 # for 60 days. If the metrics ever stop refreshing, re-enable this workflow
@@ -12,9 +22,9 @@ name: Update Google Scholar metrics
 
 on:
   schedule:
-    # 00:17, 04:17, 08:17, 12:17, 16:17 and 20:17 UTC. The offset keeps the job away from the
-    # top of the hour, when GitHub's scheduler is busiest.
-    - cron: '17 */4 * * *'
+    # Every hour at :41. The offset keeps the job away from the top of the
+    # hour, when GitHub's scheduler is busiest and drops the most runs.
+    - cron: '41 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,33 +35,99 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update:
+  read:
+    name: Read Scholar profile (runner ${{ matrix.runner }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3]
     steps:
       - name: Check out the site
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Read the Google Scholar profile
         run: node scripts/update-scholar.mjs
 
-      - name: Commit refreshed metrics
-        env:
-          # The repo's pre-commit hook re-stamps site dates; this job only ever
-          # touches data/scholar.json, so keep it out of the way.
-          SKIP_DATESTAMP: '1'
+      - name: Check whether the numbers changed
+        id: diff
         run: |
+          if git diff --quiet -- data/scholar.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Hand the new numbers to the commit job
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: scholar-${{ matrix.runner }}
+          path: data/scholar.json
+          if-no-files-found: error
+          retention-days: 1
+
+  commit:
+    name: Commit refreshed metrics
+    needs: read
+    # Run even if a reader job crashed; another one may still have succeeded.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@v7
+
+      - name: Collect the readers' results
+        # Matches nothing when the numbers did not change or every reader was
+        # blocked; that is a normal outcome, not an error.
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          pattern: scholar-*
+          path: ${{ runner.temp }}/scholar
+
+      - name: Commit and push
+        env:
+          OWNER: ${{ github.repository_owner }}
+          OWNER_ID: ${{ github.repository_owner_id }}
+        run: |
+          # Every reader that saw a change read the same profile, so any one
+          # of them will do; take the lowest-numbered for a stable choice.
+          result=$(ls "$RUNNER_TEMP"/scholar/scholar-*/scholar.json 2>/dev/null | head -n 1)
+          if [ -z "$result" ]; then
+            echo "No new numbers this run - nothing to commit."
+            echo "No new numbers this run - nothing to commit." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          cp "$result" data/scholar.json
           if git diff --quiet -- data/scholar.json; then
             echo "Metrics unchanged - nothing to commit."
             exit 0
           fi
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Author the commit as the repository owner via their GitHub noreply
+          # address, so it is credited to them rather than to a bot account.
+          git config user.name "$OWNER"
+          git config user.email "${OWNER_ID}+${OWNER}@users.noreply.github.com"
           git add data/scholar.json
           git commit -m "chore: update Google Scholar metrics"
-          git push
+
+          # A push made while this run was going would reject ours; replay
+          # this one-file commit on top of it and try again.
+          for attempt in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt); rebasing onto the latest main."
+            git pull --rebase
+          done
+          echo "::error::Could not push the refreshed metrics after 3 attempts."
+          exit 1

@@ -2283,6 +2283,12 @@ a.company-name:hover {
   color: var(--secondary-color);
 }
 
+.pub-badge.accepted {
+  border-color: var(--signal);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 a.pub-badge.cited-by {
   color: var(--text-secondary);
 }

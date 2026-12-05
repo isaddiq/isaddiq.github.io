@@ -9,8 +9,8 @@
   },
   "note": "Co-authorship network derived from data/publications.json. 'papers' = number of publications co-authored with Saddiq Ur Rehman. Affiliations/countries are best-effort and can be edited here. 'aliases' lists other spellings of an author's name in publications.json; 'lat'/'lng' place a country on the map (use the partner institution's location).",
   "byAuthor": [
-    { "name": "Inhan Kim", "papers": 22, "university": "Kyung Hee University", "country": "South Korea" },
-    { "name": "Kyung-Eun Hwang", "papers": 7, "university": "Kyung Hee University", "country": "South Korea" },
+    { "name": "Inhan Kim", "papers": 23, "university": "Kyung Hee University", "country": "South Korea" },
+    { "name": "Kyung-Eun Hwang", "papers": 8, "university": "Kyung Hee University", "country": "South Korea" },
     { "name": "Syed Haseeb Shah", "papers": 3, "university": "Kyung Hee University", "country": "South Korea" },
     { "name": "Jungsik Choi", "papers": 3, "university": "Kyung Hee University", "country": "South Korea" },
     { "name": "Jiyoung Kim", "aliases": ["Jiyeong Kim"], "papers": 3, "university": "Kyung Hee University", "country": "South Korea" },
@@ -41,7 +41,7 @@
     { "name": "Bazid Khan", "papers": 1, "university": "UET Peshawar", "country": "Pakistan" }
   ],
   "byUniversity": [
-    { "name": "Kyung Hee University", "papers": 24, "authors": 9, "country": "South Korea" },
+    { "name": "Kyung Hee University", "papers": 25, "authors": 9, "country": "South Korea" },
     { "name": "Hanyang University", "papers": 1, "authors": 2, "country": "South Korea" },
     { "name": "University of Melbourne", "papers": 1, "authors": 1, "country": "Australia" },
     { "name": "YEORUM Architects Co., Ltd", "papers": 1, "authors": 1, "country": "South Korea" },
@@ -49,7 +49,7 @@
     { "name": "UET Peshawar", "papers": 8, "authors": 15, "country": "Pakistan" }
   ],
   "byCountry": [
-    { "name": "South Korea", "papers": 24, "authors": 14, "lat": 37.2464, "lng": 127.0809 },
+    { "name": "South Korea", "papers": 25, "authors": 14, "lat": 37.2464, "lng": 127.0809 },
     { "name": "Australia", "papers": 1, "authors": 1, "lat": -37.7983, "lng": 144.961 },
     { "name": "Pakistan", "papers": 8, "authors": 15, "lat": 34.0015, "lng": 71.4854 }
   ]

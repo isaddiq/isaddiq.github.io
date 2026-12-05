@@ -1,6 +1,26 @@
 {
   "journals": [
     {
+      "id": "journal_2026_04",
+      "title": "Evaluating conversational LLMs for BIM querying in immersive environments",
+      "topics": [
+        "AI & NLP",
+        "BIM & Interoperability",
+        "XR & Game Engines"
+      ],
+      "authors": [
+        "Saddiq Ur Rehman",
+        "Kyung-Eun Hwang",
+        "Inhan Kim"
+      ],
+      "year": 2026,
+      "journal": "Journal of Information Technology in Construction (ITcon)",
+      "impactFactor": 3.4,
+      "quartile": "Q2",
+      "category": "ESCI",
+      "status": "Accepted"
+    },
+    {
       "id": "journal_2026_03",
       "title": "Implementation of an integrated DfX approach for modular high-rise residential construction",
       "topics": [

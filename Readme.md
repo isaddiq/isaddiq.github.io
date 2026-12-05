@@ -36,7 +36,7 @@ A modern, responsive academic portfolio website showcasing the research, publica
 |   `-- update-scholar.mjs  # Reads the live Scholar profile, rewrites scholar.json
 |-- .github/
 |   `-- workflows/
-|       `-- update-scholar.yml  # Runs that script every 4 hours
+|       `-- update-scholar.yml  # Runs that script every hour
 |-- assets/
 |   |-- fonts/              # Archivo variable webfont (self-hosted)
 |   |-- css/
@@ -101,12 +101,13 @@ Customize the JSON files under the `data/` directory to update your profile data
 
 #### Google Scholar Metrics (automated)
 
-`.github/workflows/update-scholar.yml` runs `scripts/update-scholar.mjs` every 4 hours (00:17, 04:17, 08:17, 12:17, 16:17, and 20:17 UTC). The script reads the public profile, and commits `data/scholar.json` only when a number actually changes - which republishes the Pages site, so every visitor gets the new figures on their next load.
+`.github/workflows/update-scholar.yml` runs `scripts/update-scholar.mjs` every hour (at :41 UTC), on three runners at once. The script reads the public profile, and the workflow commits `data/scholar.json` only when a number actually changes - which republishes the Pages site, so every visitor gets the new figures on their next load. The commit is authored as the repository owner (their GitHub noreply address), so no bot account appears among the contributors.
 
 - Point it at a different profile by editing `SCHOLAR_ID` in the script (and the `scholarId` in `data/scholar.json`).
 - Run it on demand from **Actions → Update Google Scholar metrics → Run workflow**.
 - Requires **Settings → Actions → General → Workflow permissions** to be set to *Read and write permissions* so the job can push.
-- If Google answers with a captcha, the run logs a warning and leaves the existing numbers untouched; the next run picks it up.
+- Google answers many GitHub runner IPs with a captcha. Each of the three runners has its own IP, so one blocked runner does not sink the run; a blocked runner logs a warning and leaves the existing numbers untouched.
+- GitHub runs scheduled workflows on a best-effort basis and skips some hours under load, which is why the schedule is hourly rather than every few hours.
 - GitHub pauses scheduled workflows in repos with no activity for 60 days - just re-enable it from the Actions tab if that ever happens.
 
 ### 3. Customize Static Content & Social Links
@@ -133,16 +134,6 @@ To activate:
 ### 5. Deploy
 
 Upload the repository files to your web hosting provider or activate **GitHub Pages** in your repository settings under the `main` branch.
-
-### 6. Enable the Date-Stamping Hook
-
-A `pre-commit` hook keeps every "last updated" date current automatically. Git does not enable hooks on clone, so run this once per clone:
-
-```bash
-git config core.hooksPath .githooks
-```
-
-On each commit it stamps today's date into the footer `<time>` element, the JSON-LD `dateModified`, and every `<lastmod>` in `sitemap.xml`. Skip it for a single commit with `SKIP_DATESTAMP=1 git commit ...`.
 
 ## 🔧 Technical Details & Optimizations
 

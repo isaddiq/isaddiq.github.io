@@ -731,7 +731,7 @@ async function loadCollaborationsData() {
 // ==========================================================================
 //
 // The numbers live in data/scholar.json, which .github/workflows/update-scholar.yml
-// rewrites from the live profile every 6 hours (four times a day). Reading them
+// rewrites from the live profile every hour. Reading them
 // from the repo instead of scraping in the browser means every visitor sees the
 // same figures on the first paint - incognito windows and first-time readers
 // included - with no dependency on per-browser storage.
@@ -1978,7 +1978,8 @@ function getBadgeClass(badge) {
     const badgeClasses = {
         'Editor\'s Choice': 'editor-choice',
         'Best Paper Award': 'editor-choice',
-        'Corresponding author': 'corresponding'
+        'Corresponding author': 'corresponding',
+        'Accepted': 'accepted'
     };
     return badgeClasses[badge] || '';
 }

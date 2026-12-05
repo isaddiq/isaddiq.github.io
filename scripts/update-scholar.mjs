@@ -4,7 +4,8 @@
  * headline metrics plus the "Cited by" count of every cited paper, which the
  * Publications tab shows beside each matching entry.
  *
- * Run by .github/workflows/update-scholar.yml every 4 hours. Doing the scrape
+ * Run by .github/workflows/update-scholar.yml every hour, on three runners at
+ * once (each has its own IP, so a captcha on one does not sink the run). Doing the scrape
  * here rather than in the browser means every visitor - incognito, a phone, a
  * first-time reader - is served the same numbers straight out of the repo,
  * instead of whatever happened to land in their own localStorage.
@@ -48,10 +49,6 @@ const SOURCES = [
     {
         name: 'allorigins',
         url: () => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(FETCH_URL)
-    },
-    {
-        name: 'corsproxy.io',
-        url: () => 'https://corsproxy.io/?url=' + encodeURIComponent(FETCH_URL)
     },
     { name: 'cors.lol', url: () => 'https://api.cors.lol/?url=' + encodeURIComponent(FETCH_URL) }
 ];
@@ -198,8 +195,8 @@ async function main() {
 
     if (!result) {
         // Every source was blocked. Leave the committed numbers alone and warn
-        // rather than fail: transient captchas are normal, and the next run in
-        // 4 hours usually gets through.
+        // rather than fail: transient captchas are normal, and another runner
+        // in this run, or the next hourly run, usually gets through.
         console.log('::warning::Could not read Google Scholar; keeping the existing metrics.');
         await summarize('Google Scholar unreachable this run - metrics left unchanged.');
         return;
