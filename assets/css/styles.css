@@ -2546,13 +2546,6 @@ a.pub-badge.cited-by:hover {
   border-color: var(--secondary-color);
 }
 
-.tool-actions .doi-link.sponsor-link,
-.tool-actions .doi-link.coffee-link {
-  border-color: var(--border-color);
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
 .tool-details {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

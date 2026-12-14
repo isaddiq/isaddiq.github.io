@@ -1,5 +1,23 @@
 [
   {
+    "id": 14,
+    "date": "2026/12",
+    "icon": "fas fa-file-alt",
+    "type": "Publication",
+    "title": "Element-level traceability from LLM-assisted mixed reality inspection to BIM records in modular construction",
+    "summary": "Accepted in Results in Engineering (IF: 9.4).",
+    "details": "Our paper 'Element-level traceability from LLM-assisted mixed reality inspection to BIM records in modular construction', co-authored with Kyung-Eun Hwang and Inhan Kim, was accepted for publication in Results in Engineering on December 13, 2026. The work links LLM-assisted mixed reality inspection back to BIM records at the level of individual elements, so that inspection findings in modular construction stay traceable to the building model.",
+    "importance": "high",
+    "images": [
+      {
+        "src": "assets/images/news/rineng-journal-about.png",
+        "alt": "Results in Engineering journal page on ScienceDirect, showing Open access, CiteScore 8.8 and Impact Factor 9.4",
+        "caption": "Accepted in Results in Engineering (Elsevier, open access), IF: 9.4, CiteScore: 8.8",
+        "fallback": "assets/images/covers/publication-cover.webp"
+      }
+    ]
+  },
+  {
     "id": 13,
     "date": "2026/12",
     "icon": "fas fa-file-alt",
