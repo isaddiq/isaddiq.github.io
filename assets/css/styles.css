@@ -1949,6 +1949,10 @@ a.company-name:hover {
   overflow-y: auto;
   scrollbar-width: thin;
   padding-right: var(--space-2);
+  /* The scroll box clips at its edge, so the checkboxes and radios (and their
+     focus ring) get room on the left; the negative margin keeps the text aligned */
+  padding-left: 6px;
+  margin-left: -6px;
 }
 
 .publications-nav {
@@ -2214,7 +2218,8 @@ a.company-name:hover {
   font-size: var(--text-md);
   font-weight: 650;
   line-height: 1.35;
-  text-wrap: pretty;
+  /* Justified, so a wrapped title runs to the column's right edge */
+  text-align: justify;
 }
 
 .pub-authors {
