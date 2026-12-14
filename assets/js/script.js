@@ -2952,7 +2952,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         document.fonts.ready.then(syncHeaderHeight);
     }
 
-    // Alternate the hover portrait: Profile_3 on one hover, Profile_1 on the
+    // Alternate the hover portrait: Profile_2 on one hover, Profile_3 on the
     // next. Flipping on leave lets the current one fade out before switching.
     const profileFrame = document.querySelector('.profile-image-container');
     if (profileFrame) {

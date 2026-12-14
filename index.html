@@ -593,36 +593,34 @@
         <!-- Profile first: portrait and Scholar metrics beside the name and bio -->
         <div class="hero">
           <div class="hero-side">
-            <!-- Profile_2 is the default; hovering reveals Profile_3, the
-                 next hover Profile_1, and so on alternately; script.js flips
+            <!-- Profile_1 is the default; hovering reveals Profile_2, the
+                 next hover Profile_3, and so on alternately; script.js flips
                  data-hover on mouseleave. -->
             <div class="profile-image-container" data-hover="1">
               <img
-                src="assets/images/profile/Profile_2-960.jpg"
-                srcset="assets/images/profile/Profile_2-960.jpg 960w, assets/images/profile/Profile_2-480.jpg 480w"
-                sizes="(max-width: 700px) 90vw, 340px"
+                src="assets/images/profile/Profile_1.png"
                 alt="Saddiq Ur Rehman"
                 class="profile-image main"
                 id="profileMain"
+                width="1254"
+                height="1254"
+                fetchpriority="high"
+              />
+              <img
+                src="assets/images/profile/Profile_2.jpg"
+                alt=""
+                class="profile-image hover hover-1"
+                loading="lazy"
                 width="960"
                 height="1280"
-                fetchpriority="high"
               />
               <img
                 src="assets/images/profile/Profile_3.jpg"
                 alt=""
-                class="profile-image hover hover-1"
+                class="profile-image hover hover-2"
                 loading="lazy"
                 width="1080"
                 height="1080"
-              />
-              <img
-                src="assets/images/profile/Profile_1.png"
-                alt=""
-                class="profile-image hover hover-2"
-                loading="lazy"
-                width="1102"
-                height="1427"
               />
             </div>
 
