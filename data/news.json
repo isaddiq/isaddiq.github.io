@@ -1,5 +1,28 @@
 [
   {
+    "id": 15,
+    "date": "2026/12",
+    "icon": "fas fa-laptop-code",
+    "type": "Software Release",
+    "title": "RoboReady published on the Autodesk Marketplace",
+    "summary": "A Revit plugin that checks whether BIM models meet robot accessibility and navigation requirements.",
+    "details": "RoboReady, my Autodesk Revit plugin for checking BIM model compliance with robot accessibility and navigation requirements, is now published on the Autodesk Marketplace. It lets architects, engineers, BIM professionals and robotics researchers evaluate how service, delivery and inspection robots will move through a building inside Revit, before construction begins: robot-specific compliance checks, automated occupancy maps, multi-floor connectivity analysis, path planning with A*, RRT-Connect and D* Lite, 3D navigation simulation, detection of inaccessible spaces, and robot-ready navigation data export. It supports Revit and IFC models and Autodesk Revit 2024–2027. A full tutorial is available on YouTube.",
+    "importance": "high",
+    "softwareId": "roboready",
+    "link": "https://marketplace.autodesk.com/apps/12886dc6-12e6-459e-9974-729b30e6034a?priceId=f6003b1a-e218-4e8c-bd59-90f4e7b8300f",
+    "linkLabel": "View on Autodesk Marketplace",
+    "thumbnail": "assets/images/news/roboready-tutorial-thumb.webp",
+    "thumbnailAlt": "RoboReady: Is your building robot-ready? Full Revit tutorial",
+    "images": [
+      {
+        "src": "assets/images/software/roboready-tutorial-thumbnail.webp",
+        "alt": "RoboReady: Is your building robot-ready? Full Revit tutorial, with an occupancy heatmap, a Revit 3D view and a multi-floor connectivity graph",
+        "caption": "RoboReady, now on the Autodesk Marketplace (Revit 2024–2027)",
+        "fallback": "assets/images/covers/software-cover.webp"
+      }
+    ]
+  },
+  {
     "id": 14,
     "date": "2026/12",
     "icon": "fas fa-file-alt",

@@ -1,6 +1,149 @@
 {
   "tools": [
     {
+      "id": "roboready",
+      "navLabel": "RoboReady",
+      "navIcon": "fas fa-robot",
+      "title": "RoboReady",
+      "description": "An Autodesk Revit plugin that checks whether a BIM model meets robot accessibility and navigation requirements. Designers can test how service, delivery and inspection robots will move through a building inside Revit, before construction begins: generate occupancy maps, analyze multi-floor connectivity, plan and simulate robot paths, and find spaces robots cannot reach.",
+      "previewImage": "assets/images/software/roboready-tutorial-thumbnail.webp",
+      "badges": [
+        {
+          "label": "Revit Plugin",
+          "variant": "impact-factor"
+        },
+        {
+          "label": "Robot Navigation",
+          "variant": "impact-factor"
+        },
+        {
+          "label": "Compliance Checking",
+          "variant": "impact-factor"
+        },
+        {
+          "label": "Autodesk Revit 2024–2027",
+          "variant": "corresponding"
+        },
+        {
+          "label": "Revit & IFC",
+          "variant": "corresponding"
+        },
+        {
+          "label": "A* · RRT-Connect · D* Lite",
+          "variant": "corresponding"
+        },
+        {
+          "label": "Autodesk Marketplace",
+          "variant": "editor-choice"
+        }
+      ],
+      "actions": [
+        {
+          "label": "Get it on Autodesk Marketplace",
+          "icon": "fas fa-cube",
+          "href": "https://marketplace.autodesk.com/apps/12886dc6-12e6-459e-9974-729b30e6034a?priceId=f6003b1a-e218-4e8c-bd59-90f4e7b8300f"
+        },
+        {
+          "label": "Watch the Tutorial",
+          "icon": "fab fa-youtube",
+          "href": "https://www.youtube.com/watch?v=h7Oee6jViuc"
+        }
+      ],
+      "sections": [
+        {
+          "type": "info",
+          "title": "Design for Humans. Prepare for Robots.",
+          "paragraphs": [
+            "Service, delivery and inspection robots are becoming part of the built environment, which raises a design question: can a robot actually navigate the building we are drawing? <strong>RoboReady</strong> brings that question into the BIM workflow, so architects, engineers, BIM professionals and robotics researchers can evaluate robot accessibility and navigation directly in Autodesk Revit.",
+            "From a Revit or IFC model, RoboReady runs robot-specific accessibility and compliance checks, generates <strong>occupancy maps</strong>, maps every floor and how floors connect, and plans robot paths with <strong>A*</strong>, <strong>RRT-Connect</strong> and <strong>D* Lite</strong>. Paths can be validated in a 3D navigation simulation, and inaccessible spaces and navigation barriers are flagged early in design, when they are still cheap to fix.",
+            "The aim is to bridge Building Information Modeling and robotics, so robotic operating requirements are anticipated during early design. RoboReady is published on the Autodesk Marketplace and supports Autodesk Revit 2024–2027."
+          ]
+        },
+        {
+          "type": "features",
+          "title": "Key Features",
+          "items": [
+            {
+              "icon": "fas fa-clipboard-check",
+              "html": "Robot-specific accessibility and compliance checks"
+            },
+            {
+              "icon": "fas fa-th",
+              "html": "Automated occupancy map generation from BIM models"
+            },
+            {
+              "icon": "fas fa-layer-group",
+              "html": "Multi-floor spatial mapping and connectivity analysis"
+            },
+            {
+              "icon": "fas fa-route",
+              "html": "Robot path planning with multiple algorithms: <strong>A*</strong>, <strong>RRT-Connect</strong> and <strong>D* Lite</strong>"
+            },
+            {
+              "icon": "fas fa-cube",
+              "html": "3D robot navigation simulation and motion validation"
+            },
+            {
+              "icon": "fas fa-ban",
+              "html": "Identification of inaccessible spaces and potential navigation barriers"
+            },
+            {
+              "icon": "fas fa-file-export",
+              "html": "Robot-ready navigation data export"
+            },
+            {
+              "icon": "fas fa-building",
+              "html": "Revit and IFC model support"
+            }
+          ]
+        },
+        {
+          "type": "featureGrid",
+          "cards": [
+            {
+              "icon": "fas fa-robot",
+              "title": "Plugin Capabilities",
+              "subtitle": "Robot accessibility checking inside Autodesk Revit",
+              "duration": "Compatible with Autodesk Revit 2024–2027",
+              "capabilities": [
+                {
+                  "icon": "fas fa-clipboard-check",
+                  "label": "Compliance checks"
+                },
+                {
+                  "icon": "fas fa-th",
+                  "label": "Occupancy maps"
+                },
+                {
+                  "icon": "fas fa-project-diagram",
+                  "label": "Floor connectivity"
+                },
+                {
+                  "icon": "fas fa-route",
+                  "label": "Path planning"
+                },
+                {
+                  "icon": "fas fa-play-circle",
+                  "label": "3D simulation"
+                },
+                {
+                  "icon": "fas fa-file-export",
+                  "label": "Navigation data export"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "media",
+          "title": "Full Revit Tutorial",
+          "media": "video",
+          "src": "https://www.youtube.com/embed/h7Oee6jViuc",
+          "iframeTitle": "RoboReady: full Revit tutorial"
+        }
+      ]
+    },
+    {
       "id": "bim2ar",
       "navLabel": "BIM2AR",
       "navIcon": "fas fa-street-view",
