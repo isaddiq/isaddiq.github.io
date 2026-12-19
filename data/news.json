@@ -27,24 +27,6 @@
     "date": "2026/12",
     "icon": "fas fa-file-alt",
     "type": "Publication",
-    "title": "Element-level traceability from LLM-assisted mixed reality inspection to BIM records in modular construction",
-    "summary": "Accepted in Results in Engineering (IF: 9.4).",
-    "details": "Our paper 'Element-level traceability from LLM-assisted mixed reality inspection to BIM records in modular construction', co-authored with Kyung-Eun Hwang and Inhan Kim, was accepted for publication in Results in Engineering on December 13, 2026. The work links LLM-assisted mixed reality inspection back to BIM records at the level of individual elements, so that inspection findings in modular construction stay traceable to the building model.",
-    "importance": "high",
-    "images": [
-      {
-        "src": "assets/images/news/rineng-journal-about.png",
-        "alt": "Results in Engineering journal page on ScienceDirect, showing Open access, CiteScore 8.8 and Impact Factor 9.4",
-        "caption": "Accepted in Results in Engineering (Elsevier, open access), IF: 9.4, CiteScore: 8.8",
-        "fallback": "assets/images/covers/publication-cover.webp"
-      }
-    ]
-  },
-  {
-    "id": 13,
-    "date": "2026/12",
-    "icon": "fas fa-file-alt",
-    "type": "Publication",
     "title": "Evaluating conversational LLMs for BIM querying in immersive environments",
     "summary": "Accepted in the Journal of Information Technology in Construction (ITcon).",
     "details": "Our paper 'Evaluating conversational LLMs for BIM querying in immersive environments', co-authored with Kyung-Eun Hwang and Inhan Kim, has been accepted for publication in the Journal of Information Technology in Construction (ITcon) and is now moving to copyediting and publication. The work evaluates conversational large language models for querying BIM data inside immersive XR environments, continuing the BIM-to-XR and conversational LLM research of my doctoral thesis.",
@@ -54,6 +36,26 @@
         "src": "assets/images/news/itcon-journal-about.png",
         "alt": "Journal of Information Technology in Construction (ITcon) About page, showing ISSN 1874-4753, Diamond Open Access, and Web of Science Emerging Sources Citation Index with IF (2025): 3.4, Q2",
         "caption": "Accepted in the Journal of Information Technology in Construction (ITcon), IF (2025): 3.4, Q2",
+        "fallback": "assets/images/covers/publication-cover.webp"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "date": "2026/12",
+    "icon": "fas fa-file-alt",
+    "type": "Publication",
+    "title": "Element-level traceability from LLM-assisted mixed reality inspection to BIM records in modular construction",
+    "summary": "Published in Results in Engineering, 33, 114767 (IF: 9.4, open access).",
+    "details": "Our paper 'Element-level traceability from LLM-assisted mixed reality inspection to BIM records in modular construction', co-authored with Kyung-Eun Hwang and Inhan Kim and accepted on December 13, 2026, is now published online in Results in Engineering, 33, 114767, as an open-access article under CC BY 4.0. The work links LLM-assisted mixed reality inspection back to BIM records at the level of individual elements, so that inspection findings in modular construction stay traceable to the building model.",
+    "importance": "high",
+    "link": "https://doi.org/10.1016/j.rineng.2026.114767",
+    "linkLabel": "View Paper (DOI)",
+    "images": [
+      {
+        "src": "assets/images/news/rineng-journal-about.png",
+        "alt": "Results in Engineering journal page on ScienceDirect, showing Open access, CiteScore 8.8 and Impact Factor 9.4",
+        "caption": "Published in Results in Engineering (Elsevier, open access), 33, 114767, IF: 9.4, CiteScore: 8.8",
         "fallback": "assets/images/covers/publication-cover.webp"
       }
     ]

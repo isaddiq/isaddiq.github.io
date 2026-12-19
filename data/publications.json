@@ -1,27 +1,6 @@
 {
   "journals": [
     {
-      "id": "journal_2026_05",
-      "title": "Element-level traceability from LLM-assisted mixed reality inspection to BIM records in modular construction",
-      "topics": [
-        "AI & NLP",
-        "BIM & Interoperability",
-        "XR & Game Engines",
-        "Modular & DfMA"
-      ],
-      "authors": [
-        "Saddiq Ur Rehman",
-        "Kyung-Eun Hwang",
-        "Inhan Kim"
-      ],
-      "year": 2026,
-      "journal": "Results in Engineering",
-      "impactFactor": 9.4,
-      "quartile": "Q1",
-      "category": "ESCI",
-      "status": "Accepted"
-    },
-    {
       "id": "journal_2026_04",
       "title": "Evaluating conversational LLMs for BIM querying in immersive environments",
       "topics": [
@@ -40,6 +19,29 @@
       "quartile": "Q2",
       "category": "ESCI",
       "status": "Accepted"
+    },
+    {
+      "id": "journal_2026_05",
+      "title": "Element-level traceability from LLM-assisted mixed reality inspection to BIM records in modular construction",
+      "topics": [
+        "AI & NLP",
+        "BIM & Interoperability",
+        "XR & Game Engines",
+        "Modular & DfMA"
+      ],
+      "authors": [
+        "Saddiq Ur Rehman",
+        "Kyung-Eun Hwang",
+        "Inhan Kim"
+      ],
+      "year": 2026,
+      "journal": "Results in Engineering",
+      "volume": "33",
+      "pages": "114767",
+      "impactFactor": 9.4,
+      "quartile": "Q1",
+      "category": "ESCI",
+      "doi": "https://doi.org/10.1016/j.rineng.2026.114767"
     },
     {
       "id": "journal_2026_03",
