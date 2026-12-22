@@ -4109,7 +4109,7 @@ ol.page-list {
 }
 
 .collab-mode-btn:hover,
-.collab-dim-btn:hover:not(:disabled) {
+.collab-dim-btn:hover {
   color: var(--text-primary);
 }
 
@@ -4123,11 +4123,6 @@ ol.page-list {
 
 .collab-mode-btn.active i {
   color: var(--secondary-color);
-}
-
-.collab-dim-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 .collab-toolbar-right {
@@ -4484,6 +4479,30 @@ ol.page-list {
   background: var(--row-color);
 }
 
+/* The people or organizations behind a row */
+.collab-item + .collab-item {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-color);
+}
+
+.collab-row-detail {
+  margin: 0;
+  padding: 0 16px 8px 36px;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  list-style: none;
+  text-align: left;
+}
+
+.collab-row-detail li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
 .collab-note {
   margin: 12px 0 0;
   font-size: 0.78rem;
@@ -4492,30 +4511,43 @@ ol.page-list {
   max-width: none;
 }
 
-/* Leaflet tooltip on the country map, matched to the canvas tooltip */
-.leaflet-tooltip.collab-map-tip {
-  padding: 8px 11px;
+/* Country name and figures on the map */
+.collab-map-label {
+  width: 0;
+  height: 0;
+}
+
+.collab-map-label > span {
+  position: absolute;
+  left: 0;
+  top: 11px;
+  padding: 5px 9px;
+  transform: translateX(-50%);
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
-  box-shadow: var(--elev-2);
   font-family: var(--font-sans);
-  font-size: 0.78rem;
-  line-height: 1.45;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
   color: var(--text-secondary);
 }
 
-.leaflet-tooltip.collab-map-tip strong {
+.collab-map-label.is-above > span {
+  top: auto;
+  bottom: 11px;
+}
+
+.collab-map-label.is-active > span {
+  border-color: var(--text-muted);
+}
+
+.collab-map-label strong {
+  display: block;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-primary);
-}
-
-.leaflet-tooltip-top.collab-map-tip::before {
-  border-top-color: var(--border-color);
-}
-
-.leaflet-tooltip-bottom.collab-map-tip::before {
-  border-bottom-color: var(--border-color);
 }
 
 @media (max-width: 960px) {

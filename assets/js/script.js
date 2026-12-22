@@ -3434,6 +3434,20 @@ function loadLeaflet() {
     return leafletPromise;
 }
 
+// Outline of the College of Engineering building (공학관), from OpenStreetMap
+// way 455725718, highlighted on the Contact map
+const ENGINEERING_BUILDING = [
+    [37.246944, 127.081021], [37.246746, 127.081030], [37.246740, 127.080847], [37.246695, 127.080849],
+    [37.246696, 127.080876], [37.246352, 127.080890], [37.246354, 127.080940], [37.246281, 127.080943],
+    [37.246280, 127.080896], [37.246001, 127.080908], [37.246000, 127.080890], [37.245895, 127.080894],
+    [37.245901, 127.081119], [37.245732, 127.081126], [37.245709, 127.080269], [37.245567, 127.080275],
+    [37.245561, 127.080045], [37.245845, 127.080032], [37.245851, 127.080253], [37.245910, 127.080251],
+    [37.245922, 127.080702], [37.245962, 127.080700], [37.245962, 127.080677], [37.246665, 127.080645],
+    [37.246666, 127.080669], [37.246733, 127.080666], [37.246721, 127.080259], [37.246754, 127.080258],
+    [37.246752, 127.080177], [37.246784, 127.080175], [37.246778, 127.079971], [37.247003, 127.079961],
+    [37.247010, 127.080202], [37.246921, 127.080206]
+];
+
 /**
  * Initialize Leaflet Map
  */
@@ -3457,7 +3471,7 @@ async function initializeMap() {
 
     // Exact coordinates for Kyung Hee University College of Engineering
     const lat = 37.2464;
-    const lng = 127.0809;
+    const lng = 127.08078;
 
     // Initialize the map with center coordinates
     mapInstance = L.map('map', {
@@ -3476,20 +3490,21 @@ async function initializeMap() {
     // Add marker
     const marker = L.marker([lat, lng]).addTo(mapInstance);
 
-    // Add a circle to highlight the area
+    // Highlight the building
     const accent = getComputedStyle(document.documentElement)
         .getPropertyValue('--secondary-color').trim() || '#2148c0';
-    L.circle([lat, lng], {
+    const building = L.polygon(ENGINEERING_BUILDING, {
         color: accent,
+        weight: 3,
         fillColor: accent,
-        fillOpacity: 0.2,
-        radius: 100
+        fillOpacity: 0.3,
+        interactive: false
     }).addTo(mapInstance);
 
-    // Force map to invalidate size and recenter after tiles load
+    // Once the map has its final size, show the whole building
     setTimeout(() => {
         mapInstance.invalidateSize();
-        mapInstance.setView([lat, lng], 18);
+        mapInstance.fitBounds(building.getBounds(), { padding: [12, 12], maxZoom: 18 });
     }, 250);
 
     console.log('Map initialized successfully');
@@ -3571,7 +3586,9 @@ function initializeCopyButtons() {
 // sits at the centre, collaborators are grouped by organisation around a ring,
 // the line to each one is weighted by joint publications, and faint curves
 // inside the ring show collaborators who have also published with each other.
-// The country view is a map with arcs from the home institution.
+// The organisation view draws each one as a circle holding its co-authors. The
+// country view is a map: collaborating countries shaded, with arcs from home.
+// Each view also has a 3D form: a sphere, glass spheres and a globe.
 // ==========================================================================
 
 const collabNet = {
@@ -3598,10 +3615,22 @@ const collabNet = {
     rafId: null,
     hovered: null,
     // 3D camera / rotation state
-    rotX: -0.35,
-    rotY: 0.6,
+    rotX: 0,
+    rotY: 0,
     autoSpin: 0.0024,
     focal: 820,
+    radius: 260,
+    caps: [],
+    clock: 0,          // seconds of animation, for the globe
+    sway: true,        // the globe rocks gently until it is dragged
+    turnTo: null,      // [pitch, yaw] being turned to
+    keepOut: null,     // boxes over the canvas that labels stay clear of
+    panelNode: null,   // node picked from the list, whose tooltip follows it
+    globeFacing: null,
+    home: null,
+    land: null,
+    landPromise: null,
+    shapesPromise: null,
     visible: true,
     reducedMotion: false,
     // Shared camera (zoom + pan) for both 2D and 3D
@@ -3627,8 +3656,10 @@ const collabNet = {
     map: null,
     mapTiles: null,
     mapLayer: null,
-    mapMarkers: {},
-    mapBounds: null
+    mapItems: {},
+    mapBounds: null,
+    countryShapes: null,
+    hoveredMember: null
 };
 
 // Fallback for CanvasRenderingContext2D.roundRect (older browsers)
@@ -3687,7 +3718,8 @@ function collabReadPalette() {
         sub: read('--text-secondary', '#465563'),
         muted: read('--text-muted', '#6b7a88'),
         bg: read('--bg-secondary', '#ffffff'),
-        ink: read('--primary-color', '#183247')
+        ink: read('--primary-color', '#183247'),
+        line: read('--border-color', '#d3d9e0')
     };
 }
 
@@ -3793,7 +3825,6 @@ function initCollaborationNetwork() {
         // Dimension buttons (2D / 3D)
         document.querySelectorAll('.collab-dim-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                if (btn.disabled) return;
                 document.querySelectorAll('.collab-dim-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 collabNet.dim = btn.dataset.dim;
@@ -3804,12 +3835,10 @@ function initCollaborationNetwork() {
 
         const resetBtn = document.getElementById('collab-reset');
         if (resetBtn) resetBtn.addEventListener('click', () => {
-            if (collabNet.mode === 'country') {
+            if (collabIsMap()) {
                 collabFitMap();
                 return;
             }
-            collabNet.rotX = -0.35;
-            collabNet.rotY = 0.6;
             collabResetCamera();
             buildCollabGraph();
         });
@@ -3829,7 +3858,7 @@ function initCollaborationNetwork() {
 
         // Canvas and map colours come from theme tokens; repaint on a switch.
         new MutationObserver(() => {
-            if (collabNet.mode === 'country') renderCollabMap(false);
+            if (collabIsMap()) renderCollabMap(false);
             else ensureCollabRunning();
         }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
@@ -3847,6 +3876,13 @@ function initCollaborationNetwork() {
         collabResize(true);
         buildCollabGraph();
     });
+}
+
+/**
+ * The country view in 2D is a Leaflet map; everything else is on the canvas.
+ */
+function collabIsMap() {
+    return collabNet.mode === 'country' && collabNet.dim !== '3d';
 }
 
 function collabResetCamera() {
@@ -3887,7 +3923,7 @@ function collabResize(skipRebuild) {
     collabNet.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     if (skipRebuild === true) return;
-    if (collabNet.mode === 'country') {
+    if (collabIsMap()) {
         if (collabNet.map) {
             collabNet.map.invalidateSize();
             collabFitMap();
@@ -3898,19 +3934,15 @@ function collabResize(skipRebuild) {
 }
 
 /**
- * Show the canvas or the map for the current mode and keep the toolbar honest
- * (the map has no 3D view).
+ * Show the canvas or the map for the current mode.
  */
 function collabSyncView() {
-    const isMap = collabNet.mode === 'country';
+    const isMap = collabIsMap();
     const wrap = collabNet.wrap;
     if (wrap) {
         wrap.classList.toggle('is-map', isMap);
         wrap.classList.toggle('is-3d', !isMap && collabNet.dim === '3d');
     }
-    document.querySelectorAll('.collab-dim-btn').forEach(btn => {
-        btn.disabled = isMap;
-    });
 }
 
 /**
@@ -3925,16 +3957,20 @@ function buildCollabGraph(opts) {
     collabSyncView();
     renderCollabPanel();
     collabNet.hovered = null;
+    collabNet.panelNode = null;
+    collabNet.turnTo = null;
+    collabNet.keepOut = null;
     hideCollabTooltip();
 
-    if (collabNet.mode === 'country') {
+    if (collabIsMap()) {
         renderCollabLegend();
         renderCollabMap(true);
         return;
     }
 
     const isAuthor = collabNet.mode === 'author';
-    const items = isAuthor ? (data.byAuthor || []) : (data.byUniversity || []);
+    const isCountry = collabNet.mode === 'country';
+    const items = (isAuthor ? data.byAuthor : isCountry ? data.byCountry : data.byUniversity) || [];
     const cx = collabNet.width / 2;
     const cy = collabNet.height / 2;
     const maxPapers = Math.max(1, ...items.map(i => i.papers || 1));
@@ -3950,7 +3986,6 @@ function buildCollabGraph(opts) {
         papers: 0,
         x: cx, y: cy, tx: cx, ty: cy,
         mx: 0, my: 0, mz: 0,
-        vx: 0, vy: 0, vz: 0,
         r: (isAuthor ? 24 : 28) * Math.max(0.75, sizeScale),
         sr: 24,
         sx: cx, sy: cy,
@@ -3967,12 +4002,6 @@ function buildCollabGraph(opts) {
         const share = Math.sqrt(papers / maxPapers);
         const r = (isAuthor ? 5 + 11 * share : 9 + 17 * share) * sizeScale;
 
-        // 3D seed position: even spread on a sphere (Fibonacci), radius by ties
-        const k = i + 0.5;
-        const phi = Math.acos(1 - (2 * k) / Math.max(1, n));
-        const theta = Math.PI * (1 + Math.sqrt(5)) * k;
-        const rad3d = 240 - 95 * (papers / maxPapers);
-
         return {
             id: 'n' + i,
             index: i,
@@ -3983,10 +4012,8 @@ function buildCollabGraph(opts) {
             slot: group in collabNet.groupIndex ? collabNet.groupIndex[group] : -1,
             x: cx, y: cy, tx: cx, ty: cy,
             angle: 0,
-            mx: Math.sin(phi) * Math.cos(theta) * rad3d,
-            my: Math.sin(phi) * Math.sin(theta) * rad3d,
-            mz: Math.cos(phi) * rad3d,
-            vx: 0, vy: 0, vz: 0,
+            mx: 0, my: 0, mz: 0,
+            tmx: 0, tmy: 0, tmz: 0,
             r,
             sr: r,
             sx: cx, sy: cy,
@@ -4002,21 +4029,26 @@ function buildCollabGraph(opts) {
         };
     });
 
-    collabNet.links = isAuthor ? collabBuildLinks(collabNet.nodes) : [];
+    collabNet.links = isCountry ? [] : collabBuildLinks(collabNet.nodes,
+        isAuthor ? collabNet.pubAuthorSets : collabOrganizationSets(collabNet.nodes));
     collabNet.maxPapers = maxPapers;
     collabNet.is3D = is3D;
-    // Size the 3D sphere to the canvas: its outer shell (~250 model units)
-    // swells by up to ~1.45x when rotated toward the camera.
-    collabNet.scale3d = Math.max(0.4, Math.min(1, (Math.min(collabNet.width, collabNet.height) / 2 - 40) / 360));
-    if (is3D) {
-        for (const node of collabNet.nodes) {
-            node.mx *= collabNet.scale3d;
-            node.my *= collabNet.scale3d;
-            node.mz *= collabNet.scale3d;
-        }
+    if (isCountry) {
+        collabLayoutGlobe();
+    } else if (is3D) {
+        collabLayout3D(animate);
+    } else if (!isAuthor && n <= 12) {
+        collabLayoutClusters(animate);
+    } else {
+        collabLayoutRadial(animate);
     }
-
-    if (!is3D) collabLayoutRadial(animate);
+    // A resize keeps the current angle; anything else starts from the front
+    if (is3D && !(opts && opts.animate === false)) {
+        const { rotX, rotY } = isCountry ? collabNet.globeFacing : isAuthor ? { rotX: 0.2, rotY: -0.25 } : { rotX: 0.3, rotY: -0.55 };
+        collabNet.rotX = rotX;
+        collabNet.rotY = rotY;
+        collabNet.sway = true;
+    }
     collabNet.intro = animate ? 0 : 1;
 
     renderCollabLegend();
@@ -4024,12 +4056,23 @@ function buildCollabGraph(opts) {
 }
 
 /**
- * Co-author to co-author links: every pair of collaborators who appear on the
- * same publication, weighted by how many they share.
+ * Each publication as a list of the organisations its co-authors belong to.
  */
-function collabBuildLinks(nodes) {
+function collabOrganizationSets(nodes) {
+    const nodeOf = new Map(nodes.map(node => [node.label, node.index]));
+    const authors = collaborationsData.byAuthor || [];
+    return collabNet.pubAuthorSets.map(set => [...new Set(
+        set.map(i => nodeOf.get(collabAffiliation(authors[i]))).filter(i => i != null)
+    )]);
+}
+
+/**
+ * Links between collaborators (or organisations): every pair that appears on
+ * the same publication, weighted by how many they share.
+ */
+function collabBuildLinks(nodes, sets) {
     const counts = new Map();
-    for (const set of collabNet.pubAuthorSets) {
+    for (const set of sets) {
         for (let i = 0; i < set.length; i++) {
             for (let j = i + 1; j < set.length; j++) {
                 const a = Math.min(set[i], set[j]);
@@ -4145,6 +4188,90 @@ function collabLayoutRadial(animate) {
 }
 
 /**
+ * Pack an organisation's co-authors into a circle, most joint publications in
+ * the middle. Returns the dots (relative to the circle's centre) and its radius.
+ */
+function collabPackMembers(authors, maxPapers, k) {
+    const gap = 3 * k;
+    const dots = [];
+    authors.slice()
+        .sort((a, b) => (b.papers || 0) - (a.papers || 0) || a.name.localeCompare(b.name))
+        .forEach(author => {
+            const r = (6 + 13 * Math.sqrt((author.papers || 1) / maxPapers)) * k;
+            // Walk out along a spiral to the first free spot
+            let dx = 0;
+            let dy = 0;
+            for (let t = 0; dots.some(d => Math.hypot(d.dx - dx, d.dy - dy) < d.r + r + gap); t++) {
+                dx = Math.cos(t * 0.35) * t * 0.35 * k;
+                dy = Math.sin(t * 0.35) * t * 0.35 * k;
+            }
+            dots.push({ name: author.name, papers: author.papers || 1, dx, dy, r });
+        });
+    if (!dots.length) return { dots, r: 16 * k };
+
+    const mid = (min, max) => (Math.min(...dots.map(min)) + Math.max(...dots.map(max))) / 2;
+    const mx = mid(d => d.dx - d.r, d => d.dx + d.r);
+    const my = mid(d => d.dy - d.r, d => d.dy + d.r);
+    dots.forEach(d => { d.dx -= mx; d.dy -= my; });
+    return { dots, r: Math.max(...dots.map(d => Math.hypot(d.dx, d.dy) + d.r)) + 8 * k };
+}
+
+/**
+ * Organisation layout: every organisation is a circle holding its co-authors.
+ * The two with the most people sit either side of the centre and the rest fill
+ * the places above and below, so the picture uses the width of the canvas.
+ */
+function collabLayoutClusters(animate) {
+    const { nodes, width, height, ctx } = collabNet;
+    const cx = width / 2;
+    const cy = height / 2;
+    const n = nodes.length;
+    const narrow = width < 560;
+    const k = Math.max(0.6, Math.min(1, width / 830, height / 620));
+    const font = narrow ? 10.5 : 12.5;
+    const authors = collaborationsData.byAuthor || [];
+    const maxPapers = Math.max(1, ...authors.map(a => a.papers || 1));
+
+    nodes.forEach(node => {
+        const pack = collabPackMembers(authors.filter(a => collabAffiliation(a) === node.label), maxPapers, k);
+        node.members = pack.dots;
+        node.r = pack.r;
+    });
+
+    const bySize = nodes.slice().sort((a, b) => b.members.length - a.members.length || b.papers - a.papers);
+    const opposite = Math.floor(n / 2);
+    const slots = [];
+    slots[0] = bySize[0];
+    if (n > 1) slots[opposite] = bySize[1];
+    let next = 2;
+    for (let i = 0; i < n; i++) if (!slots[i]) slots[i] = bySize[next++];
+
+    const labelMax = narrow ? width / 2 - 24 : 210;
+    slots.forEach((node, i) => {
+        const angle = (i / n) * Math.PI * 2;
+        const cos = Math.cos(angle);
+        const ry = height / 2 - node.r - 52;
+        const rx = Math.min(width / 2 - node.r - (narrow ? 10 : 40), (height / 2 - 70) * 1.35);
+        node.angle = angle;
+        node.tx = cx + Math.sign(cos) * Math.pow(Math.abs(cos), 0.6) * rx;
+        node.ty = cy + Math.sin(angle) * ry;
+        node.x = animate ? cx : node.tx;
+        node.y = animate ? cy : node.ty;
+        node.labelAbove = Math.sin(angle) < -0.2;
+        node.sub = `${node.papers} publication${node.papers === 1 ? '' : 's'}` +
+            (narrow ? '' : ` · ${node.members.length} co-author${node.members.length === 1 ? '' : 's'}`);
+        // Keep the label inside the canvas when its circle is near the edge
+        ctx.font = `600 ${font}px Archivo, sans-serif`;
+        const half = Math.min(labelMax, ctx.measureText(node.label).width) / 2 + 8;
+        const right = node.ty > height - 130 ? width - 48 : width; // clear of the zoom buttons
+        node.labelShift = Math.max(half, Math.min(right - half, node.tx)) - node.tx;
+    });
+
+    collabNet.groups = [];
+    collabNet.layout = { cx, cy, font, labelMax, clusters: true };
+}
+
+/**
  * Render the colour key: organisations in the author view. The other views
  * label every node directly, so they need no key.
  */
@@ -4227,7 +4354,7 @@ function renderCollabPanel() {
         const papers = item.papers || 0;
         const pct = Math.max(4, Math.round((papers / max) * 100));
         return `
-            <li>
+            <li${mode === 'author' ? '' : ' class="collab-item"'}>
                 <button type="button" class="collab-row" data-idx="${index}" style="--row-color:${collabColorVar(slot)}"
                     aria-label="${escapeHtml(item.name)}, ${plural(papers, 'joint publication')}">
                     <span class="collab-row-dot" aria-hidden="true"></span>
@@ -4238,6 +4365,7 @@ function renderCollabPanel() {
                     <span class="collab-row-count" aria-hidden="true">${papers}</span>
                     <span class="collab-row-bar" aria-hidden="true"><span style="width:${pct}%"></span></span>
                 </button>
+                ${collabRowDetail(mode, item)}
             </li>`;
     }).join('');
 
@@ -4248,6 +4376,38 @@ function renderCollabPanel() {
             <span>Joint publications</span>
         </div>
         <ol class="collab-list">${rows}</ol>`;
+
+    const note = document.getElementById('collab-note');
+    if (note) note.textContent = `Based on the co-authored publications listed on this site. ${(collabNet.dim === '3d' && COLLAB_NOTES[mode + '3d']) || COLLAB_NOTES[mode]}`;
+}
+
+const COLLAB_NOTES = {
+    author: 'Line weight shows the number of joint publications; the curves inside the ring connect co-authors who have also published with each other.',
+    author3d: 'Each patch is an organization. Line weight shows the number of joint publications; the lines over the sphere connect co-authors who have also published with each other.',
+    university: 'Each dot is a co-author, sized by joint publications. Line weight shows the number of joint publications; dotted lines connect organizations that appear on the same publication.',
+    country: 'Line weight and shading show the number of joint publications. A publication with co-authors from several countries counts once for each.'
+};
+
+/**
+ * What a panel row stands for: the people of an organisation, or the
+ * organisations of a country.
+ */
+function collabRowDetail(mode, item) {
+    const byPapers = (a, b) => (b.papers || 0) - (a.papers || 0) || a.name.localeCompare(b.name);
+    if (mode === 'university') {
+        const people = (collaborationsData.byAuthor || [])
+            .filter(author => collabAffiliation(author) === item.name).sort(byPapers);
+        return people.length
+            ? `<p class="collab-row-detail">${people.map(a => escapeHtml(a.name)).join(', ')}</p>` : '';
+    }
+    if (mode === 'country') {
+        const orgs = (collaborationsData.byUniversity || [])
+            .filter(org => org.country === item.name).sort(byPapers);
+        return orgs.length
+            ? `<ul class="collab-row-detail">${orgs.map(o =>
+                `<li><span>${escapeHtml(o.name)}</span><span>${o.papers || 0}</span></li>`).join('')}</ul>` : '';
+    }
+    return '';
 }
 
 /**
@@ -4272,26 +4432,43 @@ function bindCollabPanelEvents() {
     const activate = (row) => {
         const index = Number(row.dataset.idx);
         collabMarkRow(index);
-        if (collabNet.mode === 'country') {
-            const marker = collabNet.mapMarkers[index];
-            if (marker) marker.openTooltip();
+        if (collabIsMap()) {
+            collabMarkCountry(index);
             return;
         }
         const node = collabNet.nodes[index];
         if (!node) return;
         collabNet.hovered = node;
-        collabComputeScreen();
+        collabNet.hoveredMember = null;
+        if (collabNet.is3D) {
+            // Turn toward it, but keep the centre (or the other countries) in view
+            const [rotX, rotY] = collabFacing([node.tmx, node.tmy, node.tmz]);
+            if (collabNet.mode === 'country') {
+                const from = collabNet.globeFacing;
+                const dy = rotY - from.rotY;
+                collabNet.turnTo = [
+                    from.rotX + (rotX - from.rotX) * 0.4,
+                    from.rotY + Math.atan2(Math.sin(dy), Math.cos(dy)) * 0.4
+                ];
+            } else {
+                collabNet.turnTo = [rotX + 0.3, rotY + 0.45];
+            }
+            collabNet.panelNode = node;
+        }
+        if (collabNet.mode !== 'country') collabComputeScreen();
         showCollabTooltip(node, node.sx, node.sy - node.sr);
         ensureCollabRunning();
     };
 
     const clear = () => {
         collabMarkRow(-1);
-        if (collabNet.mode === 'country') {
-            Object.values(collabNet.mapMarkers).forEach(m => m.closeTooltip());
+        if (collabIsMap()) {
+            collabMarkCountry(-1);
             return;
         }
         collabNet.hovered = null;
+        collabNet.panelNode = null;
+        collabNet.turnTo = null;
         hideCollabTooltip();
         ensureCollabRunning();
     };
@@ -4322,7 +4499,7 @@ function startCollabSim() {
  * Resume the render loop without re-heating the layout (e.g. hover, orbit).
  */
 function ensureCollabRunning() {
-    if (!collabNet.running && collabNet.visible && collabNet.mode !== 'country') {
+    if (!collabNet.running && collabNet.visible && !collabIsMap()) {
         collabNet.running = true;
         collabNet.rafId = requestAnimationFrame(collabTick);
     }
@@ -4332,7 +4509,7 @@ function ensureCollabRunning() {
  * Main animation tick: advance the layout (while warm), spin (3D) and draw.
  */
 function collabTick() {
-    if (!collabNet.visible || collabNet.mode === 'country') {
+    if (!collabNet.visible || collabIsMap()) {
         collabNet.running = false;
         return;
     }
@@ -4341,14 +4518,12 @@ function collabTick() {
     if (warm) stepCollabPhysics();
     if (collabNet.intro < 1) collabNet.intro = Math.min(1, collabNet.intro + 0.028);
 
-    // Continuous auto-rotation in 3D mode (paused while interacting / inspecting)
-    const spinning = collabNet.is3D && collabNet.action === 'none' &&
-        !collabNet.hovered && !collabNet.reducedMotion;
-    if (spinning) collabNet.rotY += collabNet.autoSpin;
-
+    if (collabNet.is3D) collabTurn();
     drawCollab();
+    if (collabNet.panelNode && collabNet.is3D) collabMoveTooltip(collabNet.panelNode);
 
-    if (warm || spinning || collabNet.intro < 1 || collabNet.hovered || collabNet.action !== 'none') {
+    const moving = collabNet.is3D && !collabNet.reducedMotion;
+    if (warm || moving || collabNet.intro < 1 || collabNet.hovered || collabNet.action !== 'none') {
         collabNet.rafId = requestAnimationFrame(collabTick);
     } else {
         collabNet.running = false;
@@ -4356,11 +4531,47 @@ function collabTick() {
 }
 
 /**
+ * Turn the 3D view: toward a node picked from the list, otherwise a slow spin
+ * (the globe rocks around the collaborating countries instead). Holds still
+ * while the pointer is on something or dragging.
+ */
+function collabTurn() {
+    const still = collabNet.reducedMotion;
+    const isGlobe = collabNet.mode === 'country';
+    if (!still) collabNet.clock += 1 / 60;
+    if (collabNet.action !== 'none') return;
+    const ease = (rotX, rotY, amount) => {
+        const dy = rotY - collabNet.rotY;
+        collabNet.rotY += Math.atan2(Math.sin(dy), Math.cos(dy)) * amount;
+        collabNet.rotX += (rotX - collabNet.rotX) * amount;
+    };
+    if (collabNet.turnTo) {
+        ease(...collabNet.turnTo, still ? 1 : 0.1);
+    } else if (still || collabNet.hovered) {
+        return;
+    } else if (!isGlobe) {
+        collabNet.rotY += collabNet.autoSpin;
+    } else if (collabNet.sway) {
+        const { rotX, rotY } = collabNet.globeFacing;
+        ease(rotX, rotY + 0.3 * Math.sin(collabNet.clock * 0.35), 0.04);
+    }
+}
+
+/**
  * One layout step. In 2D every node eases toward its place on the ring (and
- * springs back there after being dragged); 3D runs a small force simulation.
+ * springs back there after being dragged); in 3D, toward its place in space.
  */
 function stepCollabPhysics() {
-    if (collabNet.is3D) { stepCollabPhysics3D(); return; }
+    if (collabNet.is3D) {
+        const amount = collabNet.alpha > 0.02 ? 0.1 : 1;
+        for (const node of collabNet.nodes) {
+            node.mx += (node.tmx - node.mx) * amount;
+            node.my += (node.tmy - node.my) * amount;
+            node.mz += (node.tmz - node.mz) * amount;
+        }
+        collabNet.alpha *= 0.95;
+        return;
+    }
 
     for (const node of collabNet.nodes) {
         if (node.fixed) continue;
@@ -4375,60 +4586,6 @@ function stepCollabPhysics() {
             node.y = node.ty;
         }
     }
-}
-
-/**
- * One step of the 3D force-directed layout (model space, origin-centred).
- */
-function stepCollabPhysics3D() {
-    const nodes = collabNet.nodes;
-    const center = collabNet.center;
-    const maxPapers = collabNet.maxPapers || 1;
-    const alpha = collabNet.alpha;
-
-    center.mx = 0; center.my = 0; center.mz = 0;
-
-    // Repulsion between satellite nodes (3D)
-    for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i];
-        for (let j = i + 1; j < nodes.length; j++) {
-            const b = nodes[j];
-            let dx = a.mx - b.mx;
-            let dy = a.my - b.my;
-            let dz = a.mz - b.mz;
-            let dist2 = dx * dx + dy * dy + dz * dz;
-            if (dist2 < 1) { dist2 = 1; dx = Math.random(); dy = Math.random(); dz = Math.random(); }
-            const dist = Math.sqrt(dist2);
-            const s3 = collabNet.scale3d || 1;
-            const strength = (5200 * s3 * s3 + (a.r + b.r) * (a.r + b.r)) / dist2;
-            const fx = (dx / dist) * strength * alpha;
-            const fy = (dy / dist) * strength * alpha;
-            const fz = (dz / dist) * strength * alpha;
-            a.vx += fx; a.vy += fy; a.vz += fz;
-            b.vx -= fx; b.vy -= fy; b.vz -= fz;
-        }
-    }
-
-    // Spring toward the origin: stronger ties sit closer
-    for (const node of nodes) {
-        const dist = Math.sqrt(node.mx * node.mx + node.my * node.my + node.mz * node.mz) || 1;
-        const rest = (250 - 100 * (node.papers / maxPapers)) * (collabNet.scale3d || 1);
-        const disp = dist - rest;
-        const k = 0.02;
-        node.vx -= (node.mx / dist) * disp * k * alpha;
-        node.vy -= (node.my / dist) * disp * k * alpha;
-        node.vz -= (node.mz / dist) * disp * k * alpha;
-    }
-
-    // Integrate + damping
-    for (const node of nodes) {
-        node.vx *= 0.85; node.vy *= 0.85; node.vz *= 0.85;
-        node.mx += node.vx * 0.5;
-        node.my += node.vy * 0.5;
-        node.mz += node.vz * 0.5;
-    }
-
-    collabNet.alpha *= 0.97;
 }
 
 /**
@@ -4499,17 +4656,12 @@ function collabComputeScreen() {
         : { x: collabNet.width / 2, y: collabNet.height / 2, scale: 1, depth: 0 };
     place(center, cPre);
 
-    let minD = Infinity, maxD = -Infinity;
     for (const node of nodes) {
         const pre = is3D
             ? collabProject(node.mx, node.my, node.mz)
             : { x: node.x, y: node.y, scale: 1, depth: 0 };
         place(node, pre);
-        if (pre.depth < minD) minD = pre.depth;
-        if (pre.depth > maxD) maxD = pre.depth;
     }
-    collabNet._minD = minD;
-    collabNet._dRange = (maxD - minD) || 1;
 }
 
 function collabEase(t) {
@@ -4525,21 +4677,21 @@ function collabEase(t) {
 function drawCollab() {
     const { ctx, width, height, center, nodes, hovered } = collabNet;
     if (!ctx || !center) return;
+    if (collabNet.is3D) {
+        drawCollab3D();
+        return;
+    }
 
     collabComputeScreen();
     ctx.clearRect(0, 0, width, height);
 
     const theme = collabReadPalette();
-    const is3D = collabNet.is3D;
     const z = collabNet.zoom;
     const zs = Math.max(0.6, Math.min(1.6, z));
     const maxPapers = collabNet.maxPapers || 1;
     const layout = collabNet.layout || {};
     const intro = collabEase(collabNet.intro);
     const labelIntro = collabEase(Math.max(0, (collabNet.intro - 0.45) / 0.55));
-    const depthAlpha = (d) => is3D
-        ? 0.35 + 0.65 * (1 - (d - collabNet._minD) / collabNet._dRange)
-        : 1;
     const focus = hovered && !hovered.isCenter ? hovered : null;
     const related = (node) => !focus || node === focus || focus.neighbours.has(node);
     const colorOf = (node) => collabSlotColor(theme, node.slot);
@@ -4547,7 +4699,7 @@ function drawCollab() {
     ctx.lineCap = 'round';
 
     // 1. Organisation arcs around the outside of the ring
-    if (!is3D && layout.rotated && collabNet.groups.length > 1) {
+    if (layout.rotated && collabNet.groups.length > 1) {
         const c = collabApplyCamera(layout.cx, layout.cy);
         const pad = 0.012;
         for (const g of collabNet.groups) {
@@ -4567,31 +4719,28 @@ function drawCollab() {
     for (const link of collabNet.links) {
         const { a, b } = link;
         const on = focus && (a === focus || b === focus);
-        let alpha = focus ? (on ? 0.7 : 0.04) : 0.2;
-        if (is3D) alpha *= (depthAlpha(a.depth) + depthAlpha(b.depth)) / 2;
+        const clusters = layout.clusters;
+        const alpha = focus ? (on ? 0.7 : 0.04) : (clusters ? 0.6 : 0.2);
         ctx.beginPath();
         ctx.moveTo(a.sx, a.sy);
-        if (is3D) {
-            ctx.lineTo(b.sx, b.sy);
-        } else {
-            const mx = (a.sx + b.sx) / 2;
-            const my = (a.sy + b.sy) / 2;
-            const qx = mx + (center.sx - mx) * 0.6;
-            const qy = my + (center.sy - my) * 0.6;
-            ctx.quadraticCurveTo(qx, qy, b.sx, b.sy);
-        }
+        const mx = (a.sx + b.sx) / 2;
+        const my = (a.sy + b.sy) / 2;
+        const bow = clusters ? 0.12 : 0.6;
+        const qx = mx + (center.sx - mx) * bow;
+        const qy = my + (center.sy - my) * bow;
+        ctx.quadraticCurveTo(qx, qy, b.sx, b.sy);
         ctx.strokeStyle = on ? colorOf(focus) : theme.muted;
         ctx.globalAlpha = alpha * intro;
-        ctx.lineWidth = (0.6 + 0.45 * Math.min(link.count, 6)) * zs;
+        ctx.lineWidth = ((clusters ? 1 : 0.6) + 0.45 * Math.min(link.count, 6)) * zs;
+        if (clusters) ctx.setLineDash([1, 6 * zs]);
         ctx.stroke();
+        ctx.setLineDash([]);
     }
 
     // 3. Links to the centre, weighted by joint publications
-    const order = is3D ? nodes.slice().sort((a, b) => b.depth - a.depth) : nodes;
-    for (const node of order) {
-        const w = (0.8 + 3.6 * Math.sqrt(node.papers / maxPapers)) * zs * (is3D ? node.scale : 1);
-        let alpha = is3D ? 0.45 * depthAlpha(node.depth) : 0.42;
-        if (focus) alpha = node === focus ? 0.9 : 0.06;
+    for (const node of nodes) {
+        const w = (0.8 + 3.6 * Math.sqrt(node.papers / maxPapers)) * zs;
+        const alpha = focus ? (node === focus ? 0.9 : 0.06) : 0.42;
         ctx.beginPath();
         ctx.moveTo(center.sx, center.sy);
         ctx.lineTo(node.sx, node.sy);
@@ -4602,24 +4751,16 @@ function drawCollab() {
     }
     ctx.globalAlpha = 1;
 
-    // 4. Nodes, far to near in 3D so nearer ones overlap farther ones
-    const all = is3D
-        ? nodes.concat([center]).sort((a, b) => b.depth - a.depth)
-        : nodes.concat([center]);
-    for (const node of all) {
-        const alpha = node.isCenter ? 1 : depthAlpha(node.depth) * (related(node) ? 1 : 0.22);
+    // 4. Nodes
+    for (const node of nodes.concat([center])) {
+        const alpha = node.isCenter || related(node) ? 1 : 0.22;
         collabDrawNode(ctx, node, theme, alpha, node.isCenter ? theme.ink : colorOf(node));
     }
 
-    // 5. Labels on top, each with a halo so it stays legible over the lines.
-    //    In 3D only the near side of the sphere is labelled, unless hovered.
+    // 5. Labels on top, each with a halo so it stays legible over the lines
     for (const node of nodes) {
         const strong = focus && (node === focus || focus.neighbours.has(node));
-        let alpha = (related(node) ? 1 : 0.2) * labelIntro;
-        if (is3D) {
-            const d = depthAlpha(node.depth);
-            alpha = strong || node === hovered ? 1 : (d < 0.62 ? 0 : (d - 0.62) / 0.38) * (related(node) ? 1 : 0.2);
-        }
+        const alpha = (related(node) ? 1 : 0.2) * labelIntro;
         collabDrawLabel(ctx, node, theme, alpha, strong || node === hovered);
     }
     collabDrawCenterLabel(ctx, center, theme, labelIntro);
@@ -4640,6 +4781,11 @@ function drawCollab() {
 function collabDrawNode(ctx, node, theme, alpha, color) {
     const r = Math.max(2, node.sr || node.r);
     const isHovered = collabNet.hovered === node;
+
+    if (node.members) {
+        collabDrawCluster(ctx, node, theme, alpha, color, isHovered);
+        return;
+    }
 
     ctx.globalAlpha = alpha;
     ctx.beginPath();
@@ -4673,17 +4819,65 @@ function collabDrawNode(ctx, node, theme, alpha, color) {
 }
 
 /**
- * Draw a collaborator's name: along its spoke in the ring layout, beside the
- * node when there are only a few, or under it in 3D.
+ * Draw an organisation: a tinted circle with a dot for each co-author.
+ */
+function collabDrawCluster(ctx, node, theme, alpha, color, isHovered) {
+    const z = collabNet.zoom;
+    const disc = (x, y, r) => {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+    };
+    // Opaque base first, so the lines behind stop at the edge
+    disc(node.sx, node.sy, node.sr);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = theme.bg;
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = alpha * (isHovered ? 0.2 : 0.12);
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = isHovered ? 2.5 : 1.5;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    for (const dot of node.members) {
+        disc(node.sx + dot.dx * z, node.sy + dot.dy * z, dot.r * z);
+        ctx.fill();
+        if (isHovered && dot === collabNet.hoveredMember) {
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = theme.text;
+            ctx.stroke();
+        }
+    }
+    ctx.globalAlpha = 1;
+}
+
+/**
+ * The co-author dot under a point inside an organisation's circle.
+ */
+function collabMemberAt(node, x, y) {
+    if (!node || !node.members) return null;
+    if (collabNet.is3D) {
+        return node.members.slice().sort((a, b) => a.depth - b.depth)
+            .find(d => Math.hypot(x - d.sx, y - d.sy) <= d.sr + 1.5) || null;
+    }
+    const z = collabNet.zoom;
+    return node.members.find(d =>
+        Math.hypot(x - node.sx - d.dx * z, y - node.sy - d.dy * z) <= d.r * z + 1.5) || null;
+}
+
+/**
+ * Draw a collaborator's name: along its spoke in the ring layout, or beside
+ * the node when there are only a few.
  */
 function collabDrawLabel(ctx, node, theme, alpha, strong) {
     if (alpha <= 0.01) return;
     const layout = collabNet.layout || {};
-    const is3D = collabNet.is3D;
     const z = collabNet.zoom;
     const zs = Math.max(0.85, Math.min(1.35, z));
-    const fs = (is3D ? 11 : (layout.font || 11.5)) * zs;
-    const maxW = (is3D ? 140 : (layout.labelMax || 128)) * zs;
+    const fs = (layout.font || 11.5) * zs;
+    const maxW = (layout.labelMax || 128) * zs;
 
     ctx.globalAlpha = alpha;
     ctx.font = `${strong ? 600 : 500} ${fs.toFixed(1)}px Archivo, sans-serif`;
@@ -4693,7 +4887,7 @@ function collabDrawLabel(ctx, node, theme, alpha, strong) {
     ctx.strokeStyle = theme.bg;
     ctx.fillStyle = strong ? theme.text : theme.sub;
 
-    if (!is3D && layout.rotated) {
+    if (layout.rotated) {
         const flip = Math.cos(node.angle) < 0;
         // Start past the organisation arc; a node dragged off the ring keeps
         // its label just outside the disc instead.
@@ -4708,7 +4902,22 @@ function collabDrawLabel(ctx, node, theme, alpha, strong) {
         ctx.strokeText(text, off, 0);
         ctx.fillText(text, off, 0);
         ctx.restore();
-    } else if (!is3D) {
+    } else if (layout.clusters) {
+        // Name and figures above or below the circle
+        const x = node.sx + node.labelShift;
+        const lineH = fs * 1.3;
+        const y = node.labelAbove ? node.sy - node.sr - 6 - lineH * 2 : node.sy + node.sr + 7;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.font = `600 ${fs.toFixed(1)}px Archivo, sans-serif`;
+        ctx.fillStyle = theme.text;
+        ctx.strokeText(text, x, y);
+        ctx.fillText(text, x, y);
+        ctx.font = `500 ${(fs * 0.9).toFixed(1)}px Archivo, sans-serif`;
+        ctx.fillStyle = theme.sub;
+        ctx.strokeText(node.sub, x, y + lineH);
+        ctx.fillText(node.sub, x, y + lineH);
+    } else {
         const right = node.sx >= collabNet.center.sx - 1;
         const x = node.sx + (node.sr + 8) * (right ? 1 : -1);
         ctx.textAlign = right ? 'left' : 'right';
@@ -4722,11 +4931,6 @@ function collabDrawLabel(ctx, node, theme, alpha, strong) {
         ctx.fillStyle = theme.muted;
         ctx.strokeText(sub, x, node.sy + 3);
         ctx.fillText(sub, x, node.sy + 3);
-    } else {
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
-        ctx.strokeText(text, node.sx, node.sy + node.sr + 4);
-        ctx.fillText(text, node.sx, node.sy + node.sr + 4);
     }
     ctx.globalAlpha = 1;
 }
@@ -4768,7 +4972,768 @@ function collabDrawEdgeLabel(ctx, label, mx, my, color, scale, alpha) {
 }
 
 // --------------------------------------------------------------------------
-// Country view: a map with arcs from the home institution
+// 3D views: co-authors on a sphere, organisations as glass spheres, countries
+// on a globe
+// --------------------------------------------------------------------------
+
+/**
+ * Spread caps of the given angular radii over a sphere without overlaps. The
+ * first two (the largest) start `apart` radians from each other, either side of
+ * the front. Returns unit vectors.
+ */
+function collabSpreadCaps(radii, apart) {
+    const n = radii.length;
+    const dirs = radii.map((_, i) => {
+        if (i < 2) return [(i === 0 ? 1 : -1) * Math.sin(apart / 2), 0, -Math.cos(apart / 2)];
+        const a = ((i - 2) / Math.max(1, n - 2)) * Math.PI * 2 + 0.6;
+        return [0, Math.sin(a), -Math.cos(a)];
+    });
+    const unit = v => {
+        const len = Math.hypot(...v) || 1;
+        return v.map(c => c / len);
+    };
+    for (let step = 0; step < 300; step++) {
+        let moved = false;
+        for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+                const a = dirs[i];
+                const b = dirs[j];
+                const angle = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+                const lack = radii[i] + radii[j] + 0.07 - angle;
+                if (lack <= 0.001) continue;
+                moved = true;
+                // The larger cap gives way less
+                const share = radii[j] / (radii[i] + radii[j]);
+                const push = lack * 0.6;
+                dirs[i] = unit(a.map((c, k) => c - (b[k] - c) * push * share));
+                dirs[j] = unit(b.map((c, k) => c + (c - a[k]) * push * (1 - share)));
+            }
+        }
+        if (!moved) break;
+    }
+    return dirs;
+}
+
+/**
+ * Two unit vectors at right angles to a direction and to each other.
+ */
+function collabTangents([x, y, z]) {
+    const ref = Math.abs(y) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    let u = [y * ref[2] - z * ref[1], z * ref[0] - x * ref[2], x * ref[1] - y * ref[0]];
+    const len = Math.hypot(...u) || 1;
+    u = u.map(c => c / len);
+    return [u, [y * u[2] - z * u[1], z * u[0] - x * u[2], x * u[1] - y * u[0]]];
+}
+
+/**
+ * The point `rho` away from a direction, at bearing `theta` around it.
+ */
+function collabOffAxis(dir, [u, v], rho, theta) {
+    const c = Math.cos(rho);
+    const s = Math.sin(rho);
+    return dir.map((d, k) => d * c + (u[k] * Math.cos(theta) + v[k] * Math.sin(theta)) * s);
+}
+
+/**
+ * 3D places for the co-author and organisation views. Co-authors sit on one
+ * sphere, each organisation on its own patch with the strongest ties in the
+ * middle. Organisations are spheres of their own, holding their co-authors.
+ */
+function collabLayout3D(animate) {
+    const { nodes, width, height } = collabNet;
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    const R = Math.max(90, Math.min(width / 2 - 30, height / 2 - 62));
+    const put = (node, dir, dist) => {
+        [node.tmx, node.tmy, node.tmz] = dir.map(c => c * dist);
+        const from = animate ? 0.3 : 1;
+        node.mx = node.tmx * from;
+        node.my = node.tmy * from;
+        node.mz = node.tmz * from;
+    };
+    collabNet.radius = R;
+    collabNet.focal = R * 3.6;
+    collabNet.caps = [];
+
+    if (collabNet.mode === 'author') {
+        const groups = new Map();
+        nodes.forEach(node => {
+            if (!groups.has(node.group)) groups.set(node.group, []);
+            groups.get(node.group).push(node);
+        });
+        const list = [...groups.values()].sort((a, b) => b.length - a.length || a[0].slot - b[0].slot);
+        const total = list.reduce((sum, g) => sum + g.length + 0.6, 0);
+        const radii = list.map(g => Math.acos(1 - 1.04 * (g.length + 0.6) / total));
+        const dirs = collabSpreadCaps(radii, radii[0] + (radii[1] || 0) + 0.07);
+        list.forEach((members, i) => {
+            const axes = collabTangents(dirs[i]);
+            members.sort((a, b) => b.papers - a.papers || a.label.localeCompare(b.label));
+            members.forEach((node, j) => {
+                const rho = members.length === 1 ? 0
+                    : members.length === 2 ? radii[i] * 0.5
+                        : radii[i] * 0.86 * Math.sqrt((j + 0.15) / (members.length - 0.85));
+                const theta = members.length === 2 ? j * Math.PI : j * golden;
+                put(node, collabOffAxis(dirs[i], axes, rho, theta), R);
+            });
+            collabNet.caps.push({ slot: members[0].slot, dir: dirs[i], axes, radius: radii[i] });
+        });
+        return;
+    }
+
+    const k = Math.max(0.5, Math.min(1, R / 266));
+    const authors = collaborationsData.byAuthor || [];
+    const maxPapers = Math.max(1, ...authors.map(a => a.papers || 1));
+    const order = nodes.slice();
+    order.forEach(node => {
+        const people = authors.filter(a => collabAffiliation(a) === node.label)
+            .sort((a, b) => (b.papers || 0) - (a.papers || 0) || a.name.localeCompare(b.name));
+        const m = people.length;
+        node.r = 27 * Math.cbrt(Math.max(1, m)) * k;
+        node.sub = `${node.papers} publication${node.papers === 1 ? '' : 's'}`;
+        // Strongest tie in the middle, the rest on a shell around it
+        node.members = people.map((a, j) => {
+            const shell = m > 4 ? m - 1 : m;
+            const s = m > 4 ? j - 1 : j;
+            const inMiddle = m === 1 || s < 0;
+            const y = inMiddle ? 0 : 1 - (2 * (s + 0.5)) / shell;
+            const ring = inMiddle ? 0 : Math.sqrt(1 - y * y);
+            const dist = inMiddle ? 0 : node.r * (m > 4 ? 0.66 : 0.45);
+            return {
+                name: a.name,
+                papers: a.papers || 1,
+                r: (4 + 8 * Math.sqrt((a.papers || 1) / maxPapers)) * k,
+                mx: Math.cos(s * golden) * ring * dist,
+                my: y * dist,
+                mz: Math.sin(s * golden) * ring * dist
+            };
+        });
+    });
+    order.sort((a, b) => b.r - a.r || b.papers - a.papers);
+    const orbit = R - order[0].r * 0.8;
+    const dirs = collabSpreadCaps(order.map(node => Math.asin(Math.min(0.9, (node.r + 14 * k) / orbit))), Math.PI);
+    order.forEach((node, i) => put(node, dirs[i], orbit));
+}
+
+/**
+ * Meridians and parallels of a unit sphere, as lists of points.
+ */
+function collabGraticule() {
+    if (collabNet.graticule) return collabNet.graticule;
+    const lines = [];
+    for (let lng = -180; lng < 180; lng += 30) {
+        const line = [];
+        for (let lat = -90; lat <= 90; lat += 6) line.push(collabGlobeVector(lat, lng));
+        lines.push(line);
+    }
+    for (let lat = -60; lat <= 60; lat += 30) {
+        const line = [];
+        for (let lng = -180; lng <= 180; lng += 6) line.push(collabGlobeVector(lat, lng));
+        lines.push(line);
+    }
+    collabNet.graticule = lines;
+    return lines;
+}
+
+/**
+ * Stroke a line of { x, y, depth } points: the near side at one opacity, the
+ * far side at another.
+ */
+function collabStrokeSplit(ctx, points, nearAlpha, farAlpha) {
+    [[true, nearAlpha], [false, farAlpha]].forEach(([near, alpha]) => {
+        if (alpha <= 0) return;
+        ctx.beginPath();
+        for (let i = 1; i < points.length; i++) {
+            if ((points[i - 1].depth + points[i].depth < 0) !== near) continue;
+            ctx.moveTo(points[i - 1].x, points[i - 1].y);
+            ctx.lineTo(points[i].x, points[i].y);
+        }
+        ctx.globalAlpha = alpha;
+        ctx.stroke();
+    });
+}
+
+/**
+ * A `#rrggbb` palette colour with an opacity, for gradients.
+ */
+function collabTint(hex, alpha) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+/**
+ * A shaded ball, lit from the upper left.
+ */
+function collabDrawBall(ctx, x, y, r, color, alpha, theme) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = theme.bg;
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.fill();
+    const shade = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r);
+    shade.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+    shade.addColorStop(0.45, 'rgba(255, 255, 255, 0.06)');
+    shade.addColorStop(0.7, 'rgba(0, 0, 0, 0)');
+    shade.addColorStop(1, 'rgba(0, 0, 0, 0.26)');
+    ctx.fillStyle = shade;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+}
+
+/**
+ * Draw the 3D co-author or organisation view, far to near.
+ */
+function drawCollab3D() {
+    const { ctx, width, height, center, nodes, hovered, radius: R, zoom: z } = collabNet;
+    const theme = collabReadPalette();
+    ctx.clearRect(0, 0, width, height);
+    if (collabNet.mode === 'country') {
+        drawCollabGlobe(theme);
+        return;
+    }
+    collabComputeScreen();
+
+    const isAuthor = collabNet.mode === 'author';
+    const zs = Math.max(0.6, Math.min(1.6, z));
+    const intro = collabEase(collabNet.intro);
+    const labelIntro = collabEase(Math.max(0, (collabNet.intro - 0.45) / 0.55));
+    const maxPapers = collabNet.maxPapers || 1;
+    const focus = hovered && !hovered.isCenter ? hovered : null;
+    const related = node => !focus || node === focus || focus.neighbours.has(node);
+    const far = depth => Math.max(0, Math.min(1, (depth + R) / (2 * R)));
+    const fade = depth => 1 - 0.62 * far(depth) ** 2;
+    const colorOf = node => collabSlotColor(theme, node.slot);
+    const at = (x, y, zz) => {
+        const p = collabProject(x, y, zz);
+        const s = collabApplyCamera(p.x, p.y);
+        return { x: s.x, y: s.y, depth: p.depth };
+    };
+
+    // The sphere everything sits on
+    const edge = R * z * collabNet.focal / Math.sqrt(collabNet.focal ** 2 - R * R);
+    const body = ctx.createRadialGradient(center.sx - edge * 0.3, center.sy - edge * 0.35, edge * 0.1, center.sx, center.sy, edge);
+    body.addColorStop(0, collabTint(theme.muted, 0));
+    body.addColorStop(1, collabTint(theme.muted, 0.13));
+    ctx.beginPath();
+    ctx.arc(center.sx, center.sy, edge, 0, Math.PI * 2);
+    ctx.fillStyle = body;
+    ctx.fill();
+    ctx.strokeStyle = theme.muted;
+    ctx.lineWidth = 1;
+    collabGraticule().forEach(line => {
+        collabStrokeSplit(ctx, line.map(([x, y, zz]) => at(x * R, y * R, zz * R)), 0.16, 0.06);
+    });
+
+    // Organisation patches on the co-author sphere
+    collabNet.caps.forEach(cap => {
+        const color = collabSlotColor(theme, cap.slot);
+        const dim = focus && focus.slot !== cap.slot ? 0.35 : 1;
+        const rim = [];
+        for (let i = 0; i <= 60; i++) {
+            const [x, y, zz] = collabOffAxis(cap.dir, cap.axes, cap.radius, (i / 60) * Math.PI * 2);
+            rim.push(at(x * R, y * R, zz * R));
+        }
+        ctx.beginPath();
+        rim.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+        ctx.fillStyle = color;
+        ctx.globalAlpha = (0.14 - 0.1 * far(at(...cap.dir.map(c => c * R)).depth)) * dim * intro;
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2 * zs;
+        collabStrokeSplit(ctx, rim, 0.8 * dim * intro, 0.2 * dim * intro);
+    });
+
+    const items = [];
+    ctx.lineCap = 'round';
+
+    collabNet.links.forEach(link => {
+        const { a, b } = link;
+        const on = focus && (a === focus || b === focus);
+        const depth = (a.depth + b.depth) / 2;
+        items.push({
+            depth: depth + 1,
+            draw() {
+                ctx.strokeStyle = on ? colorOf(focus) : theme.muted;
+                ctx.lineWidth = (0.7 + 0.4 * Math.min(link.count, 6)) * zs * (isAuthor ? 1 : 1.5);
+                const alpha = (focus ? (on ? 0.85 : 0.05) : (isAuthor ? 0.34 : 0.7)) * intro;
+                if (!isAuthor) {
+                    ctx.setLineDash([1, 6 * zs]);
+                    ctx.globalAlpha = alpha * fade(depth);
+                    ctx.beginPath();
+                    ctx.moveTo(a.sx, a.sy);
+                    ctx.lineTo(b.sx, b.sy);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    return;
+                }
+                // Over the surface of the sphere rather than through it
+                const points = [];
+                for (let i = 0; i <= 10; i++) {
+                    const t = i / 10;
+                    const p = [a.mx + (b.mx - a.mx) * t, a.my + (b.my - a.my) * t, a.mz + (b.mz - a.mz) * t];
+                    const reach = Math.hypot(a.mx, a.my, a.mz) / (Math.hypot(...p) || 1);
+                    points.push(at(...p.map(c => c * reach)));
+                }
+                collabStrokeSplit(ctx, points, alpha, alpha * 0.25);
+            }
+        });
+    });
+
+    nodes.forEach(node => {
+        const alpha = focus ? (node === focus ? 0.95 : 0.06) : 0.5 * fade(node.depth);
+        items.push({
+            depth: Math.max(1, node.depth / 2), // never across the centre
+            draw() {
+                ctx.strokeStyle = colorOf(node);
+                ctx.globalAlpha = alpha * intro;
+                ctx.lineWidth = (1 + 3.8 * Math.sqrt(node.papers / maxPapers)) * zs * node.scale;
+                ctx.beginPath();
+                ctx.moveTo(center.sx, center.sy);
+                ctx.lineTo(node.sx, node.sy);
+                ctx.stroke();
+            }
+        });
+        items.push({
+            depth: node.depth,
+            draw() {
+                const shown = fade(node.depth) * (related(node) ? 1 : 0.25);
+                if (node.members) {
+                    collabDrawGlass(ctx, node, theme, shown, colorOf(node), at);
+                    return;
+                }
+                collabDrawBall(ctx, node.sx, node.sy, Math.max(2, node.sr), colorOf(node), shown, theme);
+                if (node === hovered) {
+                    ctx.beginPath();
+                    ctx.arc(node.sx, node.sy, node.sr + 4, 0, Math.PI * 2);
+                    ctx.strokeStyle = colorOf(node);
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+            }
+        });
+    });
+
+    items.push({
+        depth: 0,
+        draw() {
+            collabDrawNode(ctx, center, theme, 1, theme.ink);
+            collabDrawCenterLabel(ctx, center, theme, labelIntro * (focus ? 0.4 : 1));
+        }
+    });
+
+    items.sort((a, b) => b.depth - a.depth).forEach(item => item.draw());
+    collabDrawLabels3D(ctx, theme, far, related, labelIntro);
+}
+
+/**
+ * An organisation in 3D: a glass sphere with its co-authors inside.
+ */
+function collabDrawGlass(ctx, node, theme, alpha, color, at) {
+    const { sx: x, sy: y, sr: r } = node;
+    const isHovered = collabNet.hovered === node;
+    const disc = () => {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+    };
+    disc();
+    ctx.globalAlpha = 0.88;
+    ctx.fillStyle = theme.bg;
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    const glass = ctx.createRadialGradient(x, y, r * 0.2, x, y, r);
+    glass.addColorStop(0, collabTint(color, 0.08));
+    glass.addColorStop(0.75, collabTint(color, 0.16));
+    glass.addColorStop(1, collabTint(color, isHovered ? 0.6 : 0.42));
+    ctx.fillStyle = glass;
+    ctx.fill();
+
+    node.members.forEach(dot => {
+        const p = at(node.mx + dot.mx, node.my + dot.my, node.mz + dot.mz);
+        dot.sx = p.x;
+        dot.sy = p.y;
+        dot.sr = dot.r * node.scale * collabNet.zoom;
+        dot.depth = p.depth;
+    });
+    node.members.slice().sort((a, b) => b.depth - a.depth).forEach(dot => {
+        collabDrawBall(ctx, dot.sx, dot.sy, dot.sr, color, alpha, theme);
+        if (isHovered && dot === collabNet.hoveredMember) {
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = theme.text;
+            ctx.stroke();
+        }
+    });
+
+    // Reflection and rim over the top
+    disc();
+    const shine = ctx.createRadialGradient(x - r * 0.4, y - r * 0.5, 0, x - r * 0.4, y - r * 0.5, r * 0.7);
+    shine.addColorStop(0, 'rgba(255, 255, 255, 0.5)');
+    shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.globalAlpha = alpha * 0.7;
+    ctx.fillStyle = shine;
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = isHovered ? 2.5 : 1.5;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+}
+
+/**
+ * The corners of the canvas covered by the colour key and the zoom buttons.
+ */
+function collabKeepOut() {
+    if (!collabNet.keepOut) {
+        collabNet.keepOut = [collabNet.legend, document.getElementById('collab-controls')]
+            .filter(el => el && el.offsetWidth)
+            .map(el => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }));
+    }
+    return collabNet.keepOut;
+}
+
+/**
+ * Names in 3D, nearest first. A name that would cover another one, or sits on
+ * the far side, fades out; it fades back as the model turns.
+ */
+function collabDrawLabels3D(ctx, theme, far, related, intro) {
+    const { nodes, hovered, center } = collabNet;
+    const zs = Math.max(0.9, Math.min(1.35, collabNet.zoom));
+    const fs = (collabNet.mode === 'author' ? 11.5 : 12.5) * zs * (collabNet.width < 560 ? 0.9 : 1);
+    const taken = [{ x: center.sx - 58 * zs, y: center.sy - center.sr, w: 116 * zs, h: center.sr * 2 + 24 * zs },
+        ...collabKeepOut()];
+    const clash = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = theme.bg;
+
+    nodes.slice().sort((a, b) => (b === hovered) - (a === hovered) || a.depth - b.depth).forEach(node => {
+        const strong = node === hovered;
+        ctx.font = `600 ${fs.toFixed(1)}px Archivo, sans-serif`;
+        const w = ctx.measureText(node.label).width;
+        const h = fs * (node.sub ? 2.35 : 1.2);
+        const left = Math.max(4, Math.min(collabNet.width - w - 4, node.sx - w / 2));
+        const spot = below => ({
+            x: left,
+            y: below ? node.sy + node.sr + 4 : node.sy - node.sr - 4 - h,
+            w,
+            h
+        });
+        // Keep the side used last time, so names do not jump about
+        const sides = node.labelBelow === false ? [false, true] : [true, false];
+        const free = sides.find(below => !taken.some(box => clash(spot(below), box)));
+        const reach = node.members ? 0.8 : 0.52;
+        const wanted = strong || (free !== undefined && far(node.depth) < reach);
+        if (free !== undefined) node.labelBelow = free;
+        const box = spot(node.labelBelow !== false);
+        if (wanted) taken.push(box);
+        // Names of organisations further back stay off this sphere
+        if (node.members) {
+            const half = node.sr * 0.85;
+            taken.push({ x: node.sx - half, y: node.sy - half, w: half * 2, h: half * 2 });
+        }
+
+        const goal = wanted ? 1 : 0;
+        const shown = node.labelShown || 0;
+        node.labelShown = collabNet.reducedMotion || strong ? goal : shown + (goal - shown) * 0.14;
+        const alpha = node.labelShown * intro * (related(node) ? 1 : 0.2) * (strong ? 1 : 1 - 0.45 * far(node.depth));
+        if (alpha < 0.02) return;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = theme.text;
+        ctx.strokeText(node.label, left + w / 2, box.y);
+        ctx.fillText(node.label, left + w / 2, box.y);
+        if (node.sub) {
+            ctx.font = `500 ${(fs * 0.9).toFixed(1)}px Archivo, sans-serif`;
+            ctx.fillStyle = theme.sub;
+            ctx.strokeText(node.sub, left + w / 2, box.y + fs * 1.25);
+            ctx.fillText(node.sub, left + w / 2, box.y + fs * 1.25);
+        }
+    });
+    ctx.globalAlpha = 1;
+}
+
+/**
+ * Unit vector for a place on the globe. Turning the model by (lat, lng) brings
+ * that place to the front.
+ */
+function collabGlobeVector(lat, lng) {
+    const phi = lat * Math.PI / 180;
+    const lambda = lng * Math.PI / 180;
+    return [Math.cos(phi) * Math.sin(lambda), -Math.sin(phi), -Math.cos(phi) * Math.cos(lambda)];
+}
+
+/**
+ * World outline for the globe, loaded the first time it is shown.
+ */
+function loadWorldLand() {
+    if (!collabNet.landPromise) {
+        collabNet.landPromise = fetch('data/world-land.json')
+            .then(response => {
+                if (!response.ok) throw new Error(response.status);
+                return response.json();
+            })
+            .then(json => {
+                collabNet.land = json.rings.map(ring => {
+                    const points = [];
+                    for (let i = 0; i < ring.length; i += 2) points.push(collabGlobeVector(ring[i + 1], ring[i]));
+                    return points;
+                });
+            })
+            .catch(error => {
+                console.error('Could not load world-land.json:', error);
+                collabNet.landPromise = null;
+            });
+    }
+    return collabNet.landPromise;
+}
+
+/**
+ * Set up the globe: a node for each country, facing their common middle.
+ */
+function collabLayoutGlobe() {
+    const { nodes, center, width, height } = collabNet;
+    collabNet.radius = Math.max(90, Math.min(width / 2 - 14, height / 2 - 52));
+    center.hidden = true;
+    const home = collaborationsData.center || {};
+    const middle = [0, 0, 0];
+    nodes.forEach((node, i) => {
+        const country = collaborationsData.byCountry[i];
+        node.place = collabGlobeVector(country.lat || 0, country.lng || 0);
+        [node.tmx, node.tmy, node.tmz] = node.place;
+        node.isHome = country.name === home.country;
+        node.r = 6;
+        node.place.forEach((c, k) => { middle[k] += c; });
+    });
+    collabNet.home = home.lat != null ? collabGlobeVector(home.lat, home.lng) : null;
+    const [rotX, rotY] = collabFacing(middle);
+    collabNet.globeFacing = { rotX: rotX + 0.08, rotY };
+
+    Promise.all([loadCountryShapes(), loadWorldLand()]).then(() => {
+        nodes.forEach(node => {
+            const shape = collabNet.countryShapes[node.label];
+            if (!shape) return;
+            const { type, coordinates } = shape.geometry;
+            const rings = (type === 'Polygon' ? [coordinates] : coordinates).map(polygon => polygon[0]);
+            const lats = rings.flat().map(point => point[1]);
+            node.rings = rings.map(ring => ring.map(([lng, lat]) => collabGlobeVector(lat, lng)));
+            node.labelPlace = collabGlobeVector(node.isHome ? Math.max(...lats) : Math.min(...lats),
+                collaborationsData.byCountry[node.index].lng);
+        });
+        ensureCollabRunning();
+    });
+}
+
+/**
+ * Rotation (pitch, yaw) that brings a direction to the front.
+ */
+function collabFacing([x, y, z]) {
+    return [Math.asin(Math.max(-1, Math.min(1, -y / (Math.hypot(x, y, z) || 1)))), Math.atan2(x, -z)];
+}
+
+/**
+ * Draw the globe: sea, land, the collaborating countries, raised arcs from
+ * home, and a label for each country on the near side.
+ */
+function drawCollabGlobe(theme) {
+    const { ctx, nodes, hovered, width, height, zoom: z } = collabNet;
+    const R = collabNet.radius * z;
+    const intro = collabEase(collabNet.intro);
+    const { x: cx, y: cy } = collabApplyCamera(width / 2, height / 2);
+    const cosY = Math.cos(collabNet.rotY), sinY = Math.sin(collabNet.rotY);
+    const cosX = Math.cos(collabNet.rotX), sinX = Math.sin(collabNet.rotX);
+    const at = ([x, y, zz], lift = 1) => {
+        const z1 = -x * sinY + zz * cosY;
+        return {
+            x: cx + (x * cosY + zz * sinY) * R * lift,
+            y: cy + (y * cosX - z1 * sinX) * R * lift,
+            depth: y * sinX + z1 * cosX
+        };
+    };
+    // Outline of some rings, cut at the horizon: where a coast goes over the
+    // edge, follow the edge the short way round to where it comes back.
+    const outline = rings => {
+        const path = new Path2D();
+        rings.forEach(ring => {
+            const points = ring.map(point => at(point));
+            const first = points.findIndex(p => p.depth < 0);
+            if (first < 0) return;
+            const crossing = (p, q) => {
+                const t = p.depth / (p.depth - q.depth);
+                return Math.atan2(p.y + (q.y - p.y) * t - cy, p.x + (q.x - p.x) * t - cx);
+            };
+            let gone = null;
+            let last = points[first];
+            path.moveTo(last.x, last.y);
+            for (let i = 1; i <= points.length; i++) {
+                const p = points[(first + i) % points.length];
+                if (last.depth < 0 && p.depth >= 0) {
+                    gone = crossing(last, p);
+                    path.lineTo(cx + Math.cos(gone) * R, cy + Math.sin(gone) * R);
+                } else if (last.depth >= 0 && p.depth < 0) {
+                    const turn = crossing(last, p) - gone;
+                    const short = Math.atan2(Math.sin(turn), Math.cos(turn));
+                    path.arc(cx, cy, R, gone, gone + short, short < 0);
+                }
+                if (p.depth < 0) path.lineTo(p.x, p.y);
+                last = p;
+            }
+            path.closePath();
+        });
+        return path;
+    };
+    const colorOf = node => collabSlotColor(theme, collabNet.countryIndex[node.label]);
+    const dim = node => (hovered && hovered !== node ? 0.45 : 1);
+
+    // Glow, sea
+    const glow = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.09);
+    glow.addColorStop(0, collabTint(theme.colors[0], 0.22));
+    glow.addColorStop(1, collabTint(theme.colors[0], 0));
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.09, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = theme.bg;
+    ctx.fill();
+    ctx.fillStyle = collabTint(theme.colors[0], 0.1);
+    ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = theme.muted;
+    ctx.lineWidth = 1;
+    collabGraticule().forEach(line => collabStrokeSplit(ctx, line.map(point => at(point)), 0.14, 0));
+    if (collabNet.land) {
+        ctx.globalAlpha = 0.34;
+        ctx.fillStyle = theme.muted;
+        ctx.fill(outline(collabNet.land));
+    }
+    nodes.forEach(node => {
+        node.path = node.rings ? outline(node.rings) : null;
+        if (!node.path) return;
+        ctx.fillStyle = ctx.strokeStyle = colorOf(node);
+        ctx.globalAlpha = (hovered === node ? 0.95 : 0.72) * dim(node) * intro;
+        ctx.fill(node.path);
+        ctx.lineWidth = 1.25;
+        ctx.stroke(node.path);
+    });
+    // Light from the upper left
+    const shade = ctx.createRadialGradient(cx - R * 0.4, cy - R * 0.45, R * 0.1, cx, cy, R);
+    shade.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+    shade.addColorStop(0.5, 'rgba(255, 255, 255, 0)');
+    shade.addColorStop(1, 'rgba(0, 0, 0, 0.2)');
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = shade;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    ctx.restore();
+
+    // Arcs, lifted off the surface; a dot runs along each one from home
+    const seen = p => p.depth < 0 || Math.hypot(p.x - cx, p.y - cy) > R;
+    if (collabNet.home) nodes.forEach(node => {
+        if (node.isHome) return;
+        const a = collabNet.home;
+        const b = node.place;
+        const angle = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+        const along = t => {
+            const wa = Math.sin((1 - t) * angle) / Math.sin(angle);
+            const wb = Math.sin(t * angle) / Math.sin(angle);
+            return at(a.map((c, k) => c * wa + b[k] * wb), 1 + Math.sin(Math.PI * t) * angle * 0.16);
+        };
+        const steps = 60;
+        const reach = Math.round(steps * intro);
+        ctx.beginPath();
+        let last = along(0);
+        for (let i = 1; i <= reach; i++) {
+            const p = along(i / steps);
+            if (seen(last) && seen(p)) {
+                ctx.moveTo(last.x, last.y);
+                ctx.lineTo(p.x, p.y);
+            }
+            last = p;
+        }
+        ctx.strokeStyle = colorOf(node);
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 1.8 + 3 * Math.sqrt(node.papers / collabNet.maxPapers);
+        ctx.globalAlpha = 0.95 * dim(node);
+        ctx.stroke();
+        if (collabNet.reducedMotion || intro < 1) return;
+        const p = along((collabNet.clock * 0.35 + node.index * 0.3) % 1);
+        if (!seen(p)) return;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, ctx.lineWidth * 0.5 + 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = theme.bg;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    });
+
+    // Dots and labels
+    nodes.forEach(node => {
+        const p = at(node.place);
+        node.sx = p.x;
+        node.sy = p.y;
+        node.sr = node.r;
+        node.depth = p.depth;
+        node.hidden = p.depth > -0.08;
+        node.card = null;
+        if (node.hidden) return;
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, node.isHome ? 6 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = node.isHome ? theme.ink : colorOf(node);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = theme.bg;
+        ctx.stroke();
+    });
+    nodes.filter(node => !node.hidden).sort((a, b) => b.depth - a.depth).forEach(node => {
+        const p = at(node.labelPlace || node.place);
+        const figures = `${node.papers} publication${node.papers === 1 ? '' : 's'}` +
+            (node.meta.authors ? ` · ${node.meta.authors} co-author${node.meta.authors === 1 ? '' : 's'}` : '');
+        ctx.font = '500 11.5px Archivo, sans-serif';
+        const figuresWidth = ctx.measureText(figures).width;
+        ctx.font = '600 13px Archivo, sans-serif';
+        const w = Math.max(figuresWidth, ctx.measureText(node.label).width) + 18;
+        const h = 42;
+        const y = node.isHome ? Math.min(p.y, node.sy) - h - 11 : Math.max(p.y, node.sy) + 11;
+        const right = Math.min(width, ...collabKeepOut().filter(box => y + h > box.y).map(box => box.x));
+        const x = Math.max(4, Math.min(right - w - 4, p.x - w / 2));
+        node.card = { x, y, w, h };
+        ctx.globalAlpha = Math.min(1, (-node.depth - 0.08) * 5) * intro * dim(node);
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 3);
+        ctx.fillStyle = theme.bg;
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = hovered === node ? theme.muted : theme.line;
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = theme.text;
+        ctx.fillText(node.label, x + w / 2, y + 7);
+        ctx.font = '500 11.5px Archivo, sans-serif';
+        ctx.fillStyle = theme.sub;
+        ctx.fillText(figures, x + w / 2, y + 24);
+    });
+    ctx.globalAlpha = 1;
+}
+
+/**
+ * The country under a point on the globe: its label, or its shape.
+ */
+function collabCountryAt(x, y) {
+    const { ctx, nodes, dpr } = collabNet;
+    const near = nodes.filter(node => !node.hidden).sort((a, b) => a.depth - b.depth);
+    const inside = ({ x: left, y: top, w, h }) => x >= left && x <= left + w && y >= top && y <= top + h;
+    return near.find(node => node.card && inside(node.card)) ||
+        near.find(node => Math.hypot(x - node.sx, y - node.sy) < 12 ||
+            (node.path && ctx.isPointInPath(node.path, x * dpr, y * dpr))) || null;
+}
+
+// --------------------------------------------------------------------------
+// Country view: collaborating countries shaded, with arcs from home
 // --------------------------------------------------------------------------
 
 /**
@@ -4779,12 +5744,12 @@ function collabArc(from, to) {
     const [lat2, lng2] = to;
     const dx = lng2 - lng1;
     const dy = lat2 - lat1;
-    // Control point off to one side of the midpoint, a quarter of the length out
-    const cx = (lng1 + lng2) / 2 - dy * 0.25;
-    const cy = (lat1 + lat2) / 2 + dx * 0.25;
+    // Control point off to one side of the midpoint, a fifth of the length out
+    const cx = (lng1 + lng2) / 2 - dy * 0.2;
+    const cy = (lat1 + lat2) / 2 + dx * 0.2;
     const points = [];
-    for (let i = 0; i <= 40; i++) {
-        const t = i / 40;
+    for (let i = 0; i <= 80; i++) {
+        const t = i / 80;
         const u = 1 - t;
         points.push([
             u * u * lat1 + 2 * u * t * cy + t * t * lat2,
@@ -4814,7 +5779,48 @@ function collabFitMap() {
     const map = collabNet.map;
     if (!map || !collabNet.mapBounds) return;
     map.invalidateSize();
-    map.fitBounds(collabNet.mapBounds, { padding: [70, 70], maxZoom: 4 });
+    // Room for the labels: above the northern country and below the southern one
+    const side = collabNet.width < 560 ? 62 : 90;
+    map.fitBounds(collabNet.mapBounds, {
+        paddingTopLeft: [side, 66],
+        paddingBottomRight: [side, 72],
+        maxZoom: 4
+    });
+}
+
+/**
+ * Country outlines for the map, by name. Loaded the first time it is shown; a
+ * country without an outline still gets its dot, arc and label.
+ */
+function loadCountryShapes() {
+    if (!collabNet.shapesPromise) {
+        collabNet.shapesPromise = fetch('data/country-shapes.json')
+            .then(response => {
+                if (!response.ok) throw new Error(response.status);
+                return response.json();
+            })
+            .then(json => Object.fromEntries(json.features.map(f => [f.properties.name, f])))
+            .catch(error => {
+                console.error('Could not load country-shapes.json:', error);
+                return {};
+            })
+            .then(shapes => { collabNet.countryShapes = shapes; });
+    }
+    return collabNet.shapesPromise;
+}
+
+/**
+ * Emphasise one country on the map (or clear with -1).
+ */
+function collabMarkCountry(index) {
+    Object.entries(collabNet.mapItems).forEach(([key, item]) => {
+        const on = Number(key) === index;
+        if (item.shape) item.shape.setStyle({ fillOpacity: on ? 0.75 : item.opacity, weight: on ? 2.5 : 1.25 });
+        const label = item.label.getElement();
+        if (label) label.classList.toggle('is-active', on);
+        if (on) item.label.setZIndexOffset(1000);
+        else item.label.setZIndexOffset(0);
+    });
 }
 
 /**
@@ -4824,9 +5830,9 @@ function renderCollabMap(fit) {
     const el = document.getElementById('collab-map');
     const data = collaborationsData;
     if (!el || !data) return;
-    if (typeof L === 'undefined') {
-        loadLeaflet().then(() => {
-            if (collabNet.mode === 'country') renderCollabMap(fit);
+    if (typeof L === 'undefined' || !collabNet.countryShapes) {
+        Promise.all([loadLeaflet(), loadCountryShapes()]).then(() => {
+            if (collabIsMap()) renderCollabMap(fit);
         }).catch(() => console.error('Leaflet not loaded'));
         return;
     }
@@ -4849,7 +5855,7 @@ function renderCollabMap(fit) {
     if (collabNet.mapLayer) collabNet.mapLayer.remove();
     const layer = L.layerGroup().addTo(map);
     collabNet.mapLayer = layer;
-    collabNet.mapMarkers = {};
+    collabNet.mapItems = {};
 
     const theme = collabReadPalette();
     const home = data.center || {};
@@ -4859,59 +5865,72 @@ function renderCollabMap(fit) {
     const points = [];
     const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-    // Arcs first, so the markers sit on top of them
-    countries.forEach(country => {
-        if (country.lat == null || country.lng == null) return;
+    const onMap = countries
+        .map((country, index) => ({ country, index }))
+        .filter(({ country }) => country.lat != null && country.lng != null);
+    const colorOf = country => collabSlotColor(theme, collabNet.countryIndex[country.name]);
+    const share = country => Math.sqrt((country.papers || 1) / max);
+
+    // Shapes, then arcs, then dots and labels on top
+    onMap.forEach(({ country, index }) => {
+        const outline = collabNet.countryShapes[country.name];
+        const opacity = 0.25 + 0.3 * share(country);
+        const shape = outline ? L.geoJSON(outline, {
+            style: { color: colorOf(country), weight: 1.25, fillColor: colorOf(country), fillOpacity: opacity }
+        }).addTo(layer) : null;
+        collabNet.mapItems[index] = { shape, opacity };
+        if (shape) points.push(shape.getBounds().getSouthWest(), shape.getBounds().getNorthEast());
+        points.push([country.lat, country.lng]);
+    });
+
+    onMap.forEach(({ country }) => {
         if (!hasHome || country.name === home.country) return;
-        const color = collabSlotColor(theme, collabNet.countryIndex[country.name]);
         L.polyline(collabArc([home.lat, home.lng], [country.lat, country.lng]), {
-            color,
-            weight: 1.5 + 3 * Math.sqrt((country.papers || 1) / max),
-            opacity: 0.75,
+            color: colorOf(country),
+            weight: 1.5 + 3 * share(country),
+            opacity: 0.85,
+            smoothFactor: 0,
             interactive: false
         }).addTo(layer);
     });
 
-    countries.forEach((country, index) => {
-        if (country.lat == null || country.lng == null) return;
-        const color = collabSlotColor(theme, collabNet.countryIndex[country.name]);
-        const radius = 7 + 17 * Math.sqrt((country.papers || 1) / max);
+    onMap.forEach(({ country, index }) => {
         const isHome = country.name === home.country;
-        const marker = L.circleMarker([country.lat, country.lng], {
-            radius,
+        L.circleMarker([country.lat, country.lng], {
+            radius: isHome ? 6 : 5,
             color: theme.bg,
             weight: 2,
-            fillColor: color,
-            fillOpacity: 0.82
+            fillColor: isHome ? theme.ink : colorOf(country),
+            fillOpacity: 1,
+            interactive: false
         }).addTo(layer);
-        const lines = [
-            `<strong>${escapeHtml(country.name)}</strong>`,
-            isHome ? 'Home country' : '',
-            country.authors ? plural(country.authors, 'co-author') : '',
-            plural(country.papers || 0, 'joint publication')
-        ].filter(Boolean).join('<br>');
-        marker.bindTooltip(lines, { direction: 'top', offset: [0, -radius], className: 'collab-map-tip' });
-        marker.on('mouseover', () => collabMarkRow(index));
-        marker.on('mouseout', () => collabMarkRow(-1));
-        collabNet.mapMarkers[index] = marker;
-        points.push([country.lat, country.lng]);
-    });
 
-    // Home institution: a small ringed dot on top of its country
-    if (hasHome) {
-        L.circleMarker([home.lat, home.lng], {
-            radius: 4,
-            color: theme.ink,
-            weight: 3,
-            fillColor: theme.bg,
-            fillOpacity: 1
-        }).bindTooltip(`<strong>${escapeHtml(home.university || 'Home institution')}</strong><br>Home institution`, {
-            direction: 'bottom',
-            offset: [0, 6],
-            className: 'collab-map-tip'
+        // Name and figures: above the country for home, below it for the rest
+        const { shape } = collabNet.mapItems[index];
+        const bounds = shape && shape.getBounds();
+        const lat = !bounds ? country.lat : isHome ? bounds.getNorth() : bounds.getSouth();
+        const figures = [
+            plural(country.papers || 0, 'publication'),
+            country.authors ? plural(country.authors, 'co-author') : ''
+        ].filter(Boolean).join(' · ');
+        const label = L.marker([lat, country.lng], {
+            keyboard: false,
+            icon: L.divIcon({
+                className: `collab-map-label${isHome ? ' is-above' : ''}`,
+                iconSize: null,
+                html: `<span><strong>${escapeHtml(country.name)}</strong>${figures}</span>`
+            })
         }).addTo(layer);
-        points.push([home.lat, home.lng]);
-    }
+
+        const item = collabNet.mapItems[index];
+        item.label = label;
+        const enter = () => { collabMarkCountry(index); collabMarkRow(index); };
+        const leave = () => { collabMarkCountry(-1); collabMarkRow(-1); };
+        [item.shape, label].filter(Boolean).forEach(part => {
+            part.on('mouseover', enter);
+            part.on('mouseout', leave);
+        });
+    });
 
     collabNet.mapBounds = points.length ? L.latLngBounds(points) : null;
     if (fit) {
@@ -4940,38 +5959,11 @@ function collabZoomBy(factor, anchorX, anchorY) {
 }
 
 /**
- * Fit the whole graph within the viewport. The 2D ring is laid out to fit
- * already, so it just resets the camera; 3D measures the projected extent.
+ * Fit the whole graph within the viewport. Every view is laid out to fit, so
+ * this only undoes the zooming and panning.
  */
 function collabZoomToExtent() {
-    const nodes = collabNet.nodes;
-    if (!nodes.length) return;
-    if (!collabNet.is3D) {
-        collabResetCamera();
-        ensureCollabRunning();
-        return;
-    }
-    const cx = collabNet.width / 2, cy = collabNet.height / 2;
-
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    const acc = (pre, r) => {
-        minX = Math.min(minX, pre.x - r); maxX = Math.max(maxX, pre.x + r);
-        minY = Math.min(minY, pre.y - r); maxY = Math.max(maxY, pre.y + r);
-    };
-    acc(collabProject(0, 0, 0), collabNet.center.r);
-    for (const node of nodes) {
-        const pre = collabProject(node.mx, node.my, node.mz);
-        acc(pre, node.r * pre.scale + 26); // pad for labels
-    }
-
-    const bw = Math.max(1, maxX - minX), bh = Math.max(1, maxY - minY);
-    const margin = 50;
-    const zoom = Math.max(collabNet.minZoom, Math.min(collabNet.maxZoom,
-        Math.min((collabNet.width - margin) / bw, (collabNet.height - margin) / bh)));
-    const bcx = (minX + maxX) / 2, bcy = (minY + maxY) / 2;
-    collabNet.zoom = zoom;
-    collabNet.panX = -(bcx - cx) * zoom;
-    collabNet.panY = -(bcy - cy) * zoom;
+    collabResetCamera();
     ensureCollabRunning();
 }
 
@@ -4992,6 +5984,7 @@ function collabTruncate(ctx, text, maxWidth) {
  * depth so the nearest (front-most) node wins.
  */
 function collabNodeAt(x, y) {
+    if (collabNet.mode === 'country') return collabCountryAt(x, y);
     const all = collabNet.nodes.concat(collabNet.center ? [collabNet.center] : []);
     let best = null;
     for (const node of all) {
@@ -5038,6 +6031,7 @@ function bindCollabPointerEvents() {
         }
 
         if (collabNet.action === 'orbit') {
+            collabNet.sway = false;
             // Horizontal drag rotates yaw (intuitive direction), vertical rotates pitch
             collabNet.rotY -= dx * 0.008;
             collabNet.rotX += dy * 0.008;
@@ -5061,6 +6055,9 @@ function bindCollabPointerEvents() {
 
         const node = collabNodeAt(x, y);
         collabNet.hovered = node;
+        collabNet.panelNode = null;
+        collabNet.turnTo = null;
+        collabNet.hoveredMember = collabMemberAt(node, x, y);
         collabMarkRow(node && !node.isCenter ? node.index : -1);
         setCursor(node ? 'pointer' : 'grab');
         if (node) showCollabTooltip(node, x, y);
@@ -5083,6 +6080,11 @@ function bindCollabPointerEvents() {
             collabNet.dragNode = node;
             collabNet.hovered = node;
             node.fixed = true;
+            if (e.touches) {
+                collabNet.hoveredMember = collabMemberAt(node, x, y);
+                showCollabTooltip(node, x, y);
+                ensureCollabRunning();
+            }
         } else if (node) {
             // Clicked a node (or centre): keep the tooltip, don't start a drag gesture
             collabNet.hovered = node;
@@ -5153,11 +6155,16 @@ function bindCollabPointerEvents() {
  */
 function showCollabTooltip(node, x, y) {
     const tt = collabNet.tooltip;
-    if (!tt) return;
+    // Countries carry their figures in their labels
+    if (!tt || collabNet.mode === 'country') return;
     const m = node.meta || {};
     const row = (icon, text) => `<div class="tt-row"><i class="fas ${icon}"></i>${escapeHtml(String(text))}</div>`;
     let rows = '';
-    if (node.isCenter) {
+    const member = node.members ? collabNet.hoveredMember : null;
+    if (member) {
+        rows += row('fa-building-columns', node.label);
+        rows += row('fa-file-lines', `${member.papers} joint publication${member.papers === 1 ? '' : 's'}`);
+    } else if (node.isCenter) {
         if (m.university) rows += row('fa-building-columns', m.university);
         if (m.country) rows += row('fa-globe', m.country);
     } else {
@@ -5170,12 +6177,22 @@ function showCollabTooltip(node, x, y) {
         }
         rows += row('fa-file-lines', `${node.papers} joint publication${node.papers === 1 ? '' : 's'}`);
         const shared = node.neighbours ? node.neighbours.size : 0;
-        if (shared) rows += row('fa-share-nodes', `Also published with ${shared} other co-author${shared === 1 ? '' : 's'} here`);
+        const kind = collabNet.mode === 'author' ? 'co-author' : 'organization';
+        if (shared) rows += row('fa-share-nodes', `Also published with ${shared} other ${kind}${shared === 1 ? '' : 's'} here`);
     }
-    tt.innerHTML = `<div class="tt-title">${escapeHtml(node.label)}</div>${rows}`;
+    tt.innerHTML = `<div class="tt-title">${escapeHtml(member ? member.name : node.label)}</div>${rows}`;
     tt.style.left = x + 'px';
     tt.style.top = y + 'px';
     tt.hidden = false;
+}
+
+/**
+ * Keep the tooltip on a node while the 3D view turns.
+ */
+function collabMoveTooltip(node) {
+    if (!collabNet.tooltip) return;
+    collabNet.tooltip.style.left = node.sx + 'px';
+    collabNet.tooltip.style.top = (node.sy - node.sr) + 'px';
 }
 
 function hideCollabTooltip() {

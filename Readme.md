@@ -103,6 +103,7 @@ Customize the JSON files under the `data/` directory to update your profile data
 - **`data/experience.json`**: Add your academic and professional history under `academic_experience` or `industry_experience`.
 - **`data/skills.json`**: Manage your skillset by category (e.g., programming, bim_software, game_engines). Define `level` (e.g., Expert), `percentage` (controls progress bar width), and `icon` (FontAwesome or path to logo).
 - **`data/certificates.json`**: List academic awards under `awards` and certifications under `certifications` (with skills tag list, image paths, and credential IDs). `group` sets the heading a certificate appears under, and `thumb` and `preview` are light copies of `image`.
+- **`data/collaborations.json`**: Co-authors, organizations and countries for the network on the Activities tab. Update the counts when a paper is added. The map and the 3D globe shade each country using its outline in `data/country-shapes.json` (Natural Earth, public domain), matched by `name`; a country without an outline still gets a dot, line and label. `data/world-land.json` is the land on the 3D globe and needs no editing.
 - **`data/scholar.json`**: Citation count, h-index, and i10-index. **Do not edit by hand** - the `Update Google Scholar metrics` workflow rewrites this file (see below).
 
 #### Google Scholar Metrics (automated)
