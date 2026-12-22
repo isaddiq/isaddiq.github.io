@@ -592,17 +592,6 @@ dd,
   font-weight: 700;
 }
 
-/* Hi-vis bar marks the sheet you are on */
-.nav-btn.active::after {
-  content: "";
-  position: absolute;
-  left: 9px;
-  right: 9px;
-  bottom: -1px;
-  height: 3px;
-  background: var(--signal);
-}
-
 .museum-btn {
   flex: none;
   display: inline-flex;
@@ -1952,8 +1941,7 @@ a.company-name:hover {
   font-weight: 700;
 }
 
-.pub-btn.active::before,
-.tool-nav-btn.active::before {
+.pub-btn.active::before {
   content: "";
   position: absolute;
   left: 0;
@@ -2459,7 +2447,7 @@ a.pub-badge.cited-by:hover {
 
 .software-container {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   gap: var(--space-12);
   align-items: start;
 }
@@ -2477,6 +2465,15 @@ a.pub-badge.cited-by:hover {
 .tool-nav-btn {
   justify-content: flex-start;
   gap: 10px;
+}
+
+.tool-nav-number {
+  flex: none;
+  min-width: 16px;
+  color: var(--text-muted);
+  font-stretch: var(--cond);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
 }
 
 .tool-nav-btn i {
@@ -3675,15 +3672,6 @@ ol.page-list {
     background: var(--bg-tertiary);
   }
 
-  .nav-btn.active::after {
-    left: 0;
-    right: auto;
-    top: 10px;
-    bottom: 10px;
-    width: 3px;
-    height: auto;
-  }
-
   .museum-btn {
     align-self: flex-start;
     width: auto;
@@ -3750,15 +3738,6 @@ ol.page-list {
   .tool-nav-btn {
     white-space: nowrap;
     min-height: 44px;
-  }
-
-  .tool-nav-btn.active::before {
-    top: auto;
-    left: 8px;
-    right: 8px;
-    bottom: 0;
-    width: auto;
-    height: 3px;
   }
 
   .location-grid {

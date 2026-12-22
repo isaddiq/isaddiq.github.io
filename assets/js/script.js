@@ -3232,6 +3232,7 @@ function renderSoftwareContent() {
 
     nav.innerHTML = softwareData.map((tool, i) => `
         <button type="button" class="tool-nav-btn${i === 0 ? ' active' : ''}" data-tool="${escapeHtml(tool.id)}">
+            <span class="tool-nav-number">${i + 1}</span>
             <i class="${escapeHtml(tool.navIcon || 'fas fa-cube')}"></i>
             ${escapeHtml(tool.navLabel || tool.title)}
         </button>
@@ -3300,7 +3301,7 @@ function renderSoftwareSection(section) {
             return `<div class="tool-info-section">
                 <h3 class="info-title">${escapeHtml(section.title)}</h3>
                 ${(section.paragraphs || []).map(p => `<p class="bio-text">${p}</p>`).join('')}
-                <pre class="install-code-block"><code>${escapeHtml(section.code || '')}</code></pre>
+                <pre class="install-code-block" tabindex="0"><code>${escapeHtml(section.code || '')}</code></pre>
             </div>`;
         case 'media':
             return renderSoftwareMedia(section);
