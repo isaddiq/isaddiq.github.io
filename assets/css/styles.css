@@ -200,7 +200,6 @@
   --collab-c7: #e09cbb;
   --collab-c8: #5fc4e0;
 
-  --bg-line: rgba(169, 195, 242, 0.13);
   --bg-wash: rgba(143, 180, 255, 0.12);
   --bg-wash-warm: rgba(255, 138, 61, 0.06);
 
@@ -243,7 +242,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Background: fine contour rings, like the level lines of a site survey,
+/* Light theme background: fine contour rings, like the level lines of a site survey,
    spreading from the top-right corner across the whole page. They are a
    little lighter behind the middle of the page so text stays easy to read.
    Under them sit two soft washes (cobalt and a trace of the hi-vis orange).
@@ -268,6 +267,21 @@ body::after {
   background:
     radial-gradient(ellipse 60% 55% at 100% 0%, var(--bg-wash), transparent 70%),
     radial-gradient(ellipse 50% 50% at 0% 100%, var(--bg-wash-warm), transparent 70%);
+}
+
+/* Dark theme: looking up at the night sky from the ground, instead of the
+   contour rings. Farthest back are the stars, the Milky Way and faint nebulae
+   (fainter still behind the text, through the mask above); in front of them the
+   full moon, then the glow of the horizon and a treeline along the bottom. */
+[data-theme="dark"] body::before {
+  background: url("../images/sky/night-sky.webp") center / cover no-repeat;
+}
+
+[data-theme="dark"] body::after {
+  background:
+    url("../images/sky/horizon.svg") no-repeat center bottom / max(100%, 1200px) auto,
+    url("../images/sky/moon.svg") no-repeat right 1vw top calc(var(--header-height) + 4px) / clamp(96px, 10vw, 170px),
+    linear-gradient(to top, rgba(126, 160, 214, 0.2), rgba(126, 160, 214, 0.06) 22%, transparent 42%);
 }
 
 h1,

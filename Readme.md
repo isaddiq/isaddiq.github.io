@@ -1,4 +1,5 @@
-![Portfolio homepage screenshot](assets/images/readme/homepage-screenshot.png)
+![Homepage in the dark theme, under a night sky with a full moon, stars and nebulae](assets/images/readme/sky.png)
+
 <div align="Left">
 
 ---
@@ -9,7 +10,7 @@ A modern, responsive academic portfolio website showcasing the research, publica
 
 ## ✨ Features
 
-- **📱 Responsive Layout & Modern UI**: A "model space" design: white-print light theme and blueprint dark theme, one self-hosted variable typeface (Archivo, using its width axis for titles, text and metadata), CSS custom properties, and fluid grids. A sticky top bar carries the section tabs (a menu button on small screens) and the profile links float on the right edge.
+- **📱 Responsive Layout & Modern UI**: A "model space" design: white-print light theme and night-sky dark theme, one self-hosted variable typeface (Archivo, using its width axis for titles, text and metadata), CSS custom properties, and fluid grids. A sticky top bar carries the section tabs (a menu button on small screens) and the profile links float on the right edge.
 - **🏢 Interactive Research Simulations**: Beside the list of research interests, one WebGL viewer (Three.js) plays a small isometric 3D simulation of the interest in focus: a tower assembling with its IFC classes, a construction site reporting live data, a robot arm placing blocks, a robot replanning its route, and so on. The canvas is transparent, so the models stand on a fading floor grid over the page itself, in daylight in the light theme and at night with lit windows in the dark one. Selecting an interest shows its details and opens the publications filtered to that topic.
 - **🌙 Persistent Dark/Light Mode**: Smooth theme toggler with persistent states stored via browser `localStorage`.
 - **📊 Decoupled Data Store**: Fully dynamic content populated via client-side JSON feeds, separating page markup from portfolio data.
@@ -170,6 +171,8 @@ Compatible with all modern browsers:
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+The moon in the dark theme (`assets/images/sky/moon.svg`) is drawn from the Lunar Reconnaissance Orbiter color map in the [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), NASA's Scientific Visualization Studio.
 
 ---
 
