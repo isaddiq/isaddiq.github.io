@@ -1,0 +1,134 @@
+<!doctype html>
+<!-- Written by scripts/build-pages.mjs; edit the JSON files in data/ instead -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BIM2BEM: IFC to EnergyPlus in the Browser | Saddiq Ur Rehman</title>
+    <meta name="description" content="From IFC model to building energy model, entirely in the browser. BIM2BEM converts an IFC model into an EnergyPlus model, runs EnergyPlus (WebAssembly) in…" />
+    <meta name="author" content="Saddiq Ur Rehman" />
+    <meta name="theme-color" content="#f2f4f6" />
+    <link rel="canonical" href="https://isaddiq.github.io/tools/bim2bem/" />
+    <link rel="icon" href="/assets/images/meta/favicon.ico?v=2" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/meta/apple-touch-icon.png?v=2" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="BIM2BEM: IFC to EnergyPlus in the Browser | Saddiq Ur Rehman" />
+    <meta property="og:description" content="From IFC model to building energy model, entirely in the browser. BIM2BEM converts an IFC model into an EnergyPlus model, runs EnergyPlus (WebAssembly) in…" />
+    <meta property="og:url" content="https://isaddiq.github.io/tools/bim2bem/" />
+    <meta property="og:image" content="https://isaddiq.github.io/assets/images/software/bim2bem-analytical-surfaces.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("preferred-theme");
+        if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://isaddiq.github.io/tools/bim2bem/#software",
+      "name": "BIM2BEM",
+      "url": "https://isaddiq.github.io/tools/bim2bem/",
+      "description": "From IFC model to building energy model, entirely in the browser. BIM2BEM converts an IFC model into an EnergyPlus model, runs EnergyPlus (WebAssembly) in the page with weather for the building's real location, and evaluates energy demand and indoor environmental quality. Every input says where it came from.",
+      "image": "https://isaddiq.github.io/assets/images/software/bim2bem-analytical-surfaces.webp",
+      "applicationCategory": "DesignApplication",
+      "author": {
+        "@type": "Person",
+        "@id": "https://isaddiq.github.io/#person",
+        "name": "Saddiq Ur Rehman",
+        "url": "https://isaddiq.github.io/"
+      },
+      "sameAs": [
+        "https://isaddiq.github.io/BIM2BEM/",
+        "https://github.com/isaddiq/BIM2BEM"
+      ],
+      "subjectOf": {
+        "@type": "SoftwareSourceCode",
+        "name": "BIM2BEM",
+        "codeRepository": "https://github.com/isaddiq/BIM2BEM"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Saddiq Ur Rehman",
+          "item": "https://isaddiq.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": "https://isaddiq.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "BIM2BEM",
+          "item": "https://isaddiq.github.io/tools/bim2bem/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="site-logo"><span class="logo-name">Saddiq Ur Rehman</span></a>
+        <nav class="page-nav" aria-label="Sections">
+          <a href="/#home">Home</a>
+          <a href="/#publications">Publications</a>
+          <a href="/#projects">Projects</a>
+          <a href="/#tools" class="active">Tools</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container page" id="main">
+      <nav class="page-crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="/tools/">Tools</a> / <span aria-current="page">BIM2BEM</span>
+      </nav>
+      <h1>BIM2BEM</h1>
+      <p>From IFC model to building energy model, entirely in the browser. BIM2BEM converts an IFC model into an EnergyPlus model, runs EnergyPlus (WebAssembly) in the page with weather for the building's real location, and evaluates energy demand and indoor environmental quality. Every input says where it came from.</p>
+      <p class="page-actions">
+        <a class="btn btn-primary" href="https://isaddiq.github.io/BIM2BEM/">Open the App</a>
+        <a class="btn" href="https://github.com/isaddiq/BIM2BEM">View on GitHub</a>
+      </p>
+      <img class="page-image" src="/assets/images/software/bim2bem-analytical-surfaces.webp" alt="BIM2BEM preview" />
+      <h2>IFC to EnergyPlus in the Browser</h2>
+      <p>BIM2BEM converts an IFC building model into an EnergyPlus model, runs <strong>EnergyPlus 26.2 compiled to WebAssembly</strong> in the page with weather data for the building's real location, and evaluates energy demand and indoor environmental quality. It is a static site: no server, no account, no upload. IFC files are parsed and simulated on your machine.</p>
+      <p>Every number shown says where it came from: the IFC file, IFC geometry (calculated), your entries, an open dataset, a documented reference library, or a reconstruction by the conversion algorithm. Where an analysis cannot be calculated from the available inputs, the app says so instead of showing a value.</p>
+      <p>BIM2BEM grew out of <strong>BIM2Bot Lab</strong>: the IFC loading, 3D viewer, model tree, property inspection and 2D floor plans are kept, while the robot navigation and simulation features are replaced by an energy-modelling workflow.</p>
+      <h2>Key Features</h2>
+      <ul class="page-list">
+        <li><strong>Location:</strong> reads <code>IfcSite</code> coordinates and true north for you to confirm, or search an address, pick on the map or type coordinates</li>
+        <li><strong>Weather fetched automatically:</strong> a nearby TMY3 file, otherwise the latest complete year from Open-Meteo (ERA5) or NASA POWER; or upload your own validated EPW</li>
+        <li><strong>IFC → BEM conversion:</strong> IfcSpace to thermal zones and surfaces from second-level space boundaries where complete, otherwise reconstructed from space bodies</li>
+        <li>Constructions from IFC material layers and thermal properties, declared U-values, or documented reference constructions; never inferred from a material's name</li>
+        <li><strong>Energy simulation:</strong> IDF validated against the engine schema, EnergyPlus run in a Web Worker, with scenarios for insulation, glazing, ventilation and setpoints</li>
+        <li><strong>IEQ analysis:</strong> PMV/PPD (ISO 7730), adaptive comfort (EN 16798-1, ASHRAE 55), CO₂, outdoor-air rates and daylight per zone</li>
+        <li>Environment: wind rose, sun path, monthly radiation and incident solar radiation on exterior surfaces</li>
+        <li><strong>Traceability:</strong> every IFC element lists the zones, surfaces and openings it produced, exported as JSON and CSV with GlobalIds</li>
+        <li>Exports: IDF, epJSON, IFC→BEM mapping, zone and hourly results, assumptions, a reproducibility manifest and a printable report</li>
+      </ul>
+
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-copyright">
+          &copy; Saddiq Ur Rehman <a href="/papers/">All papers</a> <a href="/tools/">All tools</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

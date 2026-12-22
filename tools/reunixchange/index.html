@@ -1,0 +1,135 @@
+<!doctype html>
+<!-- Written by scripts/build-pages.mjs; edit the JSON files in data/ instead -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ReUniXchange: Data Exchange Platform | Saddiq Ur Rehman</title>
+    <meta name="description" content="Data exchange platform for BIM interoperability and standardized information sharing across AEC workflows." />
+    <meta name="author" content="Saddiq Ur Rehman" />
+    <meta name="theme-color" content="#f2f4f6" />
+    <link rel="canonical" href="https://isaddiq.github.io/tools/reunixchange/" />
+    <link rel="icon" href="/assets/images/meta/favicon.ico?v=2" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/meta/apple-touch-icon.png?v=2" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="ReUniXchange: Data Exchange Platform | Saddiq Ur Rehman" />
+    <meta property="og:description" content="Data exchange platform for BIM interoperability and standardized information sharing across AEC workflows." />
+    <meta property="og:url" content="https://isaddiq.github.io/tools/reunixchange/" />
+    <meta property="og:image" content="https://isaddiq.github.io/assets/images/software/posters/reunixchange.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("preferred-theme");
+        if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://isaddiq.github.io/tools/reunixchange/#software",
+      "name": "ReUniXchange",
+      "url": "https://isaddiq.github.io/tools/reunixchange/",
+      "description": "Data exchange platform for BIM interoperability and standardized information sharing across AEC workflows.",
+      "image": "https://isaddiq.github.io/assets/images/software/posters/reunixchange.webp",
+      "applicationCategory": "DesignApplication",
+      "author": {
+        "@type": "Person",
+        "@id": "https://isaddiq.github.io/#person",
+        "name": "Saddiq Ur Rehman",
+        "url": "https://isaddiq.github.io/"
+      },
+      "sameAs": [
+        "https://doi.org/10.1016/j.autcon.2025.106409",
+        "https://apps.autodesk.com/RVT/en/Detail/Index?id=6622158299438821562&appLang=en&os=Win64",
+        "https://github.com/isaddiq/ReUnixchange"
+      ],
+      "subjectOf": {
+        "@type": "SoftwareSourceCode",
+        "name": "ReUniXchange",
+        "codeRepository": "https://github.com/isaddiq/ReUnixchange"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Saddiq Ur Rehman",
+          "item": "https://isaddiq.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": "https://isaddiq.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ReUniXchange",
+          "item": "https://isaddiq.github.io/tools/reunixchange/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="site-logo"><span class="logo-name">Saddiq Ur Rehman</span></a>
+        <nav class="page-nav" aria-label="Sections">
+          <a href="/#home">Home</a>
+          <a href="/#publications">Publications</a>
+          <a href="/#projects">Projects</a>
+          <a href="/#tools" class="active">Tools</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container page" id="main">
+      <nav class="page-crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="/tools/">Tools</a> / <span aria-current="page">ReUniXchange</span>
+      </nav>
+      <h1>ReUniXchange</h1>
+      <p>Data exchange platform for BIM interoperability and standardized information sharing across AEC workflows.</p>
+      <p class="page-actions">
+        <a class="btn btn-primary" href="https://doi.org/10.1016/j.autcon.2025.106409">View Paper</a>
+        <a class="btn" href="https://apps.autodesk.com/RVT/en/Detail/Index?id=6622158299438821562&amp;appLang=en&amp;os=Win64">View on Autodesk App Store</a>
+        <a class="btn" href="https://github.com/isaddiq/ReUnixchange">View on GitHub</a>
+      </p>
+      <img class="page-image" src="/assets/images/software/posters/reunixchange.webp" alt="ReUniXchange preview" />
+      <h2>Data Exchange Platform</h2>
+      <p>ReUniXchange is a cutting-edge Revit plugin that enables seamless export of BIM geometry, metadata, and materials to Unity. It supports modular construction workflows and immersive XR applications by bridging the gap between design and visualization environments. The plugin allows users to assign shared parameters (ModularID) to Revit group components, extract structured metadata into CSV format, export 3D views as OBJ files with MTL and texture data, and re-import any changes made in Unity through an XML file.</p>
+      <p>For modular projects, the plugin can automatically generate ModularID parameters based on group names, enabling logical tracking and reconstruction of elements inside Unity. Metadata from Revit views can be exported to CSV and attached to 3D objects inside Unity to enable semantic enrichment, selection, and inspection during runtime. Material definitions used in Revit are also exported into Unity-readable MTL files with associated texture images.</p>
+      <h2>Core Infrastructure Components</h2>
+      <ul class="page-list">
+        <li>Modular ID Parameter Assignment in Revit</li>
+        <li>Semantic and Metadata Extraction to CSV</li>
+        <li>Material Export and Unity MTL Conversion</li>
+        <li>3D Model Export with Textures and Materials</li>
+        <li>Unity Hierarchy Creation for Components</li>
+        <li>Bidirectional XML-based Data Exchange</li>
+      </ul>
+      <h2>Paper</h2>
+      <ul class="page-list">
+        <li><a href="/papers/semantic-enriched-framework-for-asynchronous-bidirectional-bim-data/">Semantic-enriched framework for asynchronous bidirectional BIM data exchange with immersive visualization platform</a></li>
+      </ul>
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-copyright">
+          &copy; Saddiq Ur Rehman <a href="/papers/">All papers</a> <a href="/tools/">All tools</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

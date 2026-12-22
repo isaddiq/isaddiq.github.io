@@ -1,0 +1,118 @@
+<!doctype html>
+<!-- Written by scripts/build-pages.mjs; edit the JSON files in data/ instead -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BIM-VR for 4D Simulation: Interactive Modular Manufacturing Simulation | Saddiq Ur Rehman</title>
+    <meta name="description" content="Interactive 4D BIM-VR prototype for modular building manufacturing, synchronizing Revit BIM geometry, semantic metadata, and schedule data inside…" />
+    <meta name="author" content="Saddiq Ur Rehman" />
+    <meta name="theme-color" content="#f2f4f6" />
+    <link rel="canonical" href="https://isaddiq.github.io/tools/bim-vr-4d-simulation/" />
+    <link rel="icon" href="/assets/images/meta/favicon.ico?v=2" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/meta/apple-touch-icon.png?v=2" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="BIM-VR for 4D Simulation: Interactive Modular Manufacturing Simulation | Saddiq Ur Rehman" />
+    <meta property="og:description" content="Interactive 4D BIM-VR prototype for modular building manufacturing, synchronizing Revit BIM geometry, semantic metadata, and schedule data inside…" />
+    <meta property="og:url" content="https://isaddiq.github.io/tools/bim-vr-4d-simulation/" />
+    <meta property="og:image" content="https://isaddiq.github.io/assets/images/software/posters/bim-vr-4d-simulation.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("preferred-theme");
+        if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://isaddiq.github.io/tools/bim-vr-4d-simulation/#software",
+      "name": "BIM-VR for 4D Simulation",
+      "url": "https://isaddiq.github.io/tools/bim-vr-4d-simulation/",
+      "description": "Interactive 4D BIM-VR prototype for modular building manufacturing, synchronizing Revit BIM geometry, semantic metadata, and schedule data inside Unity/OpenXR.",
+      "image": "https://isaddiq.github.io/assets/images/software/posters/bim-vr-4d-simulation.webp",
+      "applicationCategory": "DesignApplication",
+      "author": {
+        "@type": "Person",
+        "@id": "https://isaddiq.github.io/#person",
+        "name": "Saddiq Ur Rehman",
+        "url": "https://isaddiq.github.io/"
+      },
+      "sameAs": []
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Saddiq Ur Rehman",
+          "item": "https://isaddiq.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": "https://isaddiq.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "BIM-VR for 4D Simulation",
+          "item": "https://isaddiq.github.io/tools/bim-vr-4d-simulation/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="site-logo"><span class="logo-name">Saddiq Ur Rehman</span></a>
+        <nav class="page-nav" aria-label="Sections">
+          <a href="/#home">Home</a>
+          <a href="/#publications">Publications</a>
+          <a href="/#projects">Projects</a>
+          <a href="/#tools" class="active">Tools</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container page" id="main">
+      <nav class="page-crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="/tools/">Tools</a> / <span aria-current="page">BIM-VR for 4D Simulation</span>
+      </nav>
+      <h1>BIM-VR for 4D Simulation</h1>
+      <p>Interactive 4D BIM-VR prototype for modular building manufacturing, synchronizing Revit BIM geometry, semantic metadata, and schedule data inside Unity/OpenXR.</p>
+      <img class="page-image" src="/assets/images/software/posters/bim-vr-4d-simulation.webp" alt="BIM-VR for 4D Simulation preview" />
+      <h2>Interactive Modular Manufacturing Simulation</h2>
+      <p>BIM-VR for 4D Simulation is a Unity-based prototype for visualizing modular building manufacturing in an immersive virtual environment. The workflow begins with detailed Autodesk Revit BIM models of a modular house, factory environment, and supporting equipment, then exports geometry and metadata through the custom ReUniXchange pipeline.</p>
+      <p>Inside Unity, OBJ geometry, BIM metadata CSV files, and construction schedule CSV data are mapped to BIM components. The resulting scene supports phase-based animation, real-time schedule control, semantic metadata inspection, desktop navigation, and OpenXR-compatible VR deployment.</p>
+      <h2>Core Capabilities</h2>
+      <ul class="page-list">
+        <li>Revit BIM and factory models exported as OBJ geometry with metadata-rich CSV files</li>
+        <li>C# metadata mapping from CSV records to corresponding Unity GameObjects</li>
+        <li>Construction schedule CSV integration for task duration, sequence, dependencies, labor, and equipment</li>
+        <li>Timeline-based 4D animation of component visibility, position, and material states</li>
+        <li>Simulation controls for play, pause, phase navigation, schedule display, and progress tracking</li>
+        <li>OpenXR VR interaction with teleportation, ray casting, floating UI panels, and metadata inspection</li>
+      </ul>
+
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-copyright">
+          &copy; Saddiq Ur Rehman <a href="/papers/">All papers</a> <a href="/tools/">All tools</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

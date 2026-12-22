@@ -1,0 +1,128 @@
+<!doctype html>
+<!-- Written by scripts/build-pages.mjs; edit the JSON files in data/ instead -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RoboReady: Design for Humans. Prepare for Robots. | Saddiq Ur Rehman</title>
+    <meta name="description" content="An Autodesk Revit plugin that checks whether a BIM model meets robot accessibility and navigation requirements. Designers can test how service, delivery and…" />
+    <meta name="author" content="Saddiq Ur Rehman" />
+    <meta name="theme-color" content="#f2f4f6" />
+    <link rel="canonical" href="https://isaddiq.github.io/tools/roboready/" />
+    <link rel="icon" href="/assets/images/meta/favicon.ico?v=2" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/meta/apple-touch-icon.png?v=2" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="RoboReady: Design for Humans. Prepare for Robots. | Saddiq Ur Rehman" />
+    <meta property="og:description" content="An Autodesk Revit plugin that checks whether a BIM model meets robot accessibility and navigation requirements. Designers can test how service, delivery and…" />
+    <meta property="og:url" content="https://isaddiq.github.io/tools/roboready/" />
+    <meta property="og:image" content="https://isaddiq.github.io/assets/images/software/roboready-tutorial-thumbnail.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("preferred-theme");
+        if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://isaddiq.github.io/tools/roboready/#software",
+      "name": "RoboReady",
+      "url": "https://isaddiq.github.io/tools/roboready/",
+      "description": "An Autodesk Revit plugin that checks whether a BIM model meets robot accessibility and navigation requirements. Designers can test how service, delivery and inspection robots will move through a building inside Revit, before construction begins: generate occupancy maps, analyze multi-floor connectivity, plan and simulate robot paths, and find spaces robots cannot reach.",
+      "image": "https://isaddiq.github.io/assets/images/software/roboready-tutorial-thumbnail.webp",
+      "applicationCategory": "DesignApplication",
+      "author": {
+        "@type": "Person",
+        "@id": "https://isaddiq.github.io/#person",
+        "name": "Saddiq Ur Rehman",
+        "url": "https://isaddiq.github.io/"
+      },
+      "sameAs": [
+        "https://marketplace.autodesk.com/apps/12886dc6-12e6-459e-9974-729b30e6034a?priceId=f6003b1a-e218-4e8c-bd59-90f4e7b8300f",
+        "https://www.youtube.com/watch?v=h7Oee6jViuc"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Saddiq Ur Rehman",
+          "item": "https://isaddiq.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": "https://isaddiq.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "RoboReady",
+          "item": "https://isaddiq.github.io/tools/roboready/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="site-logo"><span class="logo-name">Saddiq Ur Rehman</span></a>
+        <nav class="page-nav" aria-label="Sections">
+          <a href="/#home">Home</a>
+          <a href="/#publications">Publications</a>
+          <a href="/#projects">Projects</a>
+          <a href="/#tools" class="active">Tools</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container page" id="main">
+      <nav class="page-crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="/tools/">Tools</a> / <span aria-current="page">RoboReady</span>
+      </nav>
+      <h1>RoboReady</h1>
+      <p>An Autodesk Revit plugin that checks whether a BIM model meets robot accessibility and navigation requirements. Designers can test how service, delivery and inspection robots will move through a building inside Revit, before construction begins: generate occupancy maps, analyze multi-floor connectivity, plan and simulate robot paths, and find spaces robots cannot reach.</p>
+      <p class="page-actions">
+        <a class="btn btn-primary" href="https://marketplace.autodesk.com/apps/12886dc6-12e6-459e-9974-729b30e6034a?priceId=f6003b1a-e218-4e8c-bd59-90f4e7b8300f">Get it on Autodesk Marketplace</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=h7Oee6jViuc">Watch the Tutorial</a>
+      </p>
+      <img class="page-image" src="/assets/images/software/roboready-tutorial-thumbnail.webp" alt="RoboReady preview" />
+      <h2>Design for Humans. Prepare for Robots.</h2>
+      <p>Service, delivery and inspection robots are becoming part of the built environment, which raises a design question: can a robot actually navigate the building we are drawing? <strong>RoboReady</strong> brings that question into the BIM workflow, so architects, engineers, BIM professionals and robotics researchers can evaluate robot accessibility and navigation directly in Autodesk Revit.</p>
+      <p>From a Revit or IFC model, RoboReady runs robot-specific accessibility and compliance checks, generates <strong>occupancy maps</strong>, maps every floor and how floors connect, and plans robot paths with <strong>A*</strong>, <strong>RRT-Connect</strong> and <strong>D* Lite</strong>. Paths can be validated in a 3D navigation simulation, and inaccessible spaces and navigation barriers are flagged early in design, when they are still cheap to fix.</p>
+      <p>The aim is to bridge Building Information Modeling and robotics, so robotic operating requirements are anticipated during early design. RoboReady is published on the Autodesk Marketplace and supports Autodesk Revit 2024–2027.</p>
+      <h2>Key Features</h2>
+      <ul class="page-list">
+        <li>Robot-specific accessibility and compliance checks</li>
+        <li>Automated occupancy map generation from BIM models</li>
+        <li>Multi-floor spatial mapping and connectivity analysis</li>
+        <li>Robot path planning with multiple algorithms: <strong>A*</strong>, <strong>RRT-Connect</strong> and <strong>D* Lite</strong></li>
+        <li>3D robot navigation simulation and motion validation</li>
+        <li>Identification of inaccessible spaces and potential navigation barriers</li>
+        <li>Robot-ready navigation data export</li>
+        <li>Revit and IFC model support</li>
+      </ul>
+
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-copyright">
+          &copy; Saddiq Ur Rehman <a href="/papers/">All papers</a> <a href="/tools/">All tools</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

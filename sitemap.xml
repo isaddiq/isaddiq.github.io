@@ -3,16 +3,130 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
     <url>
         <loc>https://isaddiq.github.io/</loc>
-        <lastmod>2026-11-30</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>1.0</priority>
+        <lastmod>2026-12-22</lastmod>
         <image:image>
-            <image:loc>https://isaddiq.github.io/assets/images/meta/saddiq-ur-rehman-portfolio-thumbnail.jpg?v=20261130</image:loc>
+            <image:loc>https://isaddiq.github.io/assets/images/meta/saddiq-ur-rehman-portfolio-thumbnail.jpg</image:loc>
             <image:title>Saddiq Ur Rehman academic portfolio preview</image:title>
         </image:image>
         <image:image>
             <image:loc>https://isaddiq.github.io/assets/images/profile/Profile_1.png</image:loc>
             <image:title>Saddiq Ur Rehman profile photo</image:title>
         </image:image>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/papers/element-level-traceability-from-llm-assisted-mixed-reality-inspection/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/papers/implementation-of-an-integrated-dfx-approach-for-modular-high-rise/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/papers/cross-platform-framework-for-semantic-bim-to-xr-data-exchange-in/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/papers/transformer-based-framework-for-mapping-client-requirements-to-bim/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/papers/semantic-enriched-framework-for-asynchronous-bidirectional-bim-data/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/papers/advancing-bim-and-game-engine-integration-in-the-aec-industry/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/papers/client-centered-detached-modular-housing-natural-language-processing/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/papers/data-driven-integration-framework-for-four-dimensional-building/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/papers/integration-of-4d-bim-and-vr-for-interactive-modular-building/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/papers/bim-implementation-of-reinforced-concrete-sandwich-panels/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/papers/finite-element-analysis-of-brick-masonry/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/papers/geotechnical-sub-soil-profiling-using-geographic-information-system/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/papers/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/roboready/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/bim2ar/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/parametra/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/bim2bot-lab/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/bim2bem/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/bim2reuse/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/reunixchange/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/bim2knowledgegraph/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/bimunixchange/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/bim-vr-4d-simulation/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/bim-mr-modular-construction/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/ifcexplorer/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/ifc2unity/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/ifcusd/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/khu-global-campus/</loc>
+        <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+        <loc>https://isaddiq.github.io/tools/</loc>
+        <lastmod>2026-12-22</lastmod>
     </url>
 </urlset>

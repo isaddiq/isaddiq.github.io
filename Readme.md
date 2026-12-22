@@ -16,7 +16,8 @@ A modern, responsive academic portfolio website showcasing the research, publica
 - **🚀 Single Page Application (SPA)**: Custom hash-based router (`#home`, `#education`, `#publications`, etc.) with browser history integration (`history.replaceState`) and page metadata/SEO updates.
 - **🔍 Advanced Modal System**: Dynamic modals for research projects and award certificates, featuring layout grids, error-resilient image loading, and click-to-zoom overlays.
 - **🖼️ Image Zoom Overlay**: Interactive image viewing layer allowing scale transformations and smooth transitions.
-- **📩 Contact Form**: Complete with front-end validation, success states, and Leaflet.js-powered interactive university location map.
+- **📩 Contact**: Email links, copy buttons, and a Leaflet.js map of the university, loaded only when it is shown.
+- **🔎 Paper and Tool Pages**: Plain, crawlable pages with abstracts, BibTeX and Google Scholar tags, generated from the same JSON files.
 
 ## 🏗️ Structure
 
@@ -31,17 +32,22 @@ A modern, responsive academic portfolio website showcasing the research, publica
 |   |-- projects.json       # Research projects
 |   |-- publications.json   # Journals, conferences, and reports
 |   |-- scholar.json        # Google Scholar metrics (refreshed automatically)
+|   |-- pages.json          # Which papers and tools have a page (written by build-pages.mjs)
 |   `-- skills.json         # Technical competencies and icon paths
+|-- papers/, tools/         # Generated pages; do not edit by hand
 |-- scripts/
+|   |-- build-pages.mjs     # Writes papers/, tools/, pages.json and sitemap.xml from data/
 |   `-- update-scholar.mjs  # Reads the live Scholar profile, rewrites scholar.json
 |-- .github/
 |   `-- workflows/
 |       `-- update-scholar.yml  # Runs that script every hour
 |-- assets/
+|   |-- cv/                 # The CV offered on Home; replace the PDF to update it
 |   |-- fonts/              # Archivo variable webfont (self-hosted)
 |   |-- css/
 |   |   `-- styles.css      # CSS variables, layouts, and animations
 |   |-- js/
+|   |   |-- citation.js         # BibTeX, shared by the page and build-pages.mjs
 |   |   |-- script.js           # JSON fetching, tab routing, modals, and theme toggles
 |   |   |-- research-viewer.js  # 3D viewer of the research interests (ES module, loaded on demand)
 |   |   |-- research-scenes.js  # The list of the nine simulations the viewer plays
@@ -75,7 +81,7 @@ A modern, responsive academic portfolio website showcasing the research, publica
 7. **🧰 Tools**: Software, web apps, frameworks, and systems for AEC (RoboReady, Parametra, BIM2AR, BIM2Bot Lab, BIM2BEM, BIM2REUSE, BIM2KnowledgeGraph, ReUniXchange, IfcUSD, KHU Campus Twin, ...)
 8. **🏆 Awards**: Academic awards and certs with zoom viewer
 9. **👥 Activities**: Professional memberships, editorial/reviewer roles, and academic collaborations
-10. **📞 Contact**: Interactive EmailJS form and live Leaflet location map
+10. **📞 Contact**: Email addresses and live Leaflet location map
 
 ## 🚀 Getting Started & Customization
 
@@ -92,11 +98,11 @@ git clone https://github.com/isaddiq/isaddiq.github.io.git
 Customize the JSON files under the `data/` directory to update your profile data:
 
 - **`data/news.json`**: News, newest at the top. The first 4 entries are shown as the Home highlight cards and the rest are listed below them, so adding an item at the top pushes the oldest highlight into the list. Properties include `type` (e.g., Publication, PhD), `date`, `icon` (FontAwesome classes), `title`, `summary` (also the highlight card text), `details`, `link`/`linkLabel`, `images`, an optional `thumbnail`/`thumbnailAlt` for the highlight card, and `importance` ("high" or "medium").
-- **`data/publications.json`**: Group papers under `journals`, `conferences`, `korean_conferences`, or `technical_reports`. Define key details like `impactFactor`, `quartile` (e.g., Q1), `category` (SCIE, KCI), `doi` URL, and custom `badges`.
+- **`data/publications.json`**: Group papers under `journals`, `conferences`, `korean_conferences`, or `technical_reports`. Define key details like `impactFactor`, `quartile` (e.g., Q1), `category` (SCIE, KCI), `doi` URL, and custom `badges`. Optional: `abstract`, `openAccess`, `license`, `pdf` URL, and `citationKey` (only if two BibTeX keys clash).
 - **`data/projects.json`**: List research projects with titles, durations, funding agencies, descriptions, and roles.
 - **`data/experience.json`**: Add your academic and professional history under `academic_experience` or `industry_experience`.
 - **`data/skills.json`**: Manage your skillset by category (e.g., programming, bim_software, game_engines). Define `level` (e.g., Expert), `percentage` (controls progress bar width), and `icon` (FontAwesome or path to logo).
-- **`data/certificates.json`**: List academic awards under `awards` and certifications under `certifications` (with skills tag list, image paths, and credential IDs).
+- **`data/certificates.json`**: List academic awards under `awards` and certifications under `certifications` (with skills tag list, image paths, and credential IDs). `group` sets the heading a certificate appears under, and `thumb` and `preview` are light copies of `image`.
 - **`data/scholar.json`**: Citation count, h-index, and i10-index. **Do not edit by hand** - the `Update Google Scholar metrics` workflow rewrites this file (see below).
 
 #### Google Scholar Metrics (automated)
@@ -118,18 +124,15 @@ Open `index.html` to configure:
 - **Social Links**: Customize links in the navigation header, Google Scholar, ORCID, and ResearchGate in the profile block.
 - **Tools**: Each entry in the Tools tab (`#tools`; the old `#software` link still works) comes from `data/software.json`. An entry sets its nav label, description, badges, action links, and content sections, plus an optional `logo` with `light` and `dark` wordmark files.
 
-### 4. Setup Email Service
+### 4. Rebuild the Paper and Tool Pages
 
-The contact form uses **EmailJS** to send emails directly from the browser.
-To activate:
+After editing `data/publications.json` or `data/software.json`, run:
 
-1. Sign up on [EmailJS](https://www.emailjs.com/).
-2. Get your Service ID, Template ID, and Public Key.
-3. Update `assets/js/script.js` with your Public Key in the `initializeEmailJS` function:
-   ```javascript
-   emailjs.init("YOUR_PUBLIC_KEY");
-   ```
-4. Bind your template variables in `handleFormSubmission`.
+```bash
+node scripts/build-pages.mjs
+```
+
+It rewrites `papers/`, `tools/`, `data/pages.json` and `sitemap.xml`; commit those together with the data. A publication gets its own page when it has an `abstract`. The Publications and Tools tabs read the JSON directly and are up to date without this step.
 
 ### 5. Deploy
 

@@ -139,7 +139,8 @@
           "title": "Full Revit Tutorial",
           "media": "video",
           "src": "https://www.youtube.com/embed/h7Oee6jViuc",
-          "iframeTitle": "RoboReady: full Revit tutorial"
+          "iframeTitle": "RoboReady: full Revit tutorial",
+          "poster": "assets/images/software/posters/roboready.webp"
         }
       ]
     },
@@ -363,7 +364,7 @@
       "navIcon": "fas fa-drafting-compass",
       "title": "Parametra",
       "description": "House designs shaped around how you live. Describe a plot, a household and a style, and Parametra lays out dozens of complete house designs, scores each one against your priorities, and lets you explore the best four as dimensioned floor plans and as a furnished 3D model, with IFC4 BIM export.",
-      "previewImage": "assets/images/software/parametra-design-studio.png",
+      "previewImage": "assets/images/software/parametra-design-studio.webp",
       "badges": [
         {
           "label": "Web App",
@@ -544,7 +545,7 @@
           "title": "Design Studio",
           "media": "image",
           "autoWrap": true,
-          "src": "assets/images/software/parametra-design-studio.png",
+          "src": "assets/images/software/parametra-design-studio.webp",
           "alt": "Parametra design studio showing four recommended house designs, a dimensioned ground-floor plan beside the furnished 3D model, and the design's score and estimated build cost",
           "imageClass": "media-image-contain"
         },
@@ -553,7 +554,7 @@
           "title": "Landing Page",
           "media": "image",
           "autoWrap": true,
-          "src": "assets/images/software/parametra-landing.png",
+          "src": "assets/images/software/parametra-landing.webp",
           "alt": "Parametra landing page with a live 3D turntable of a Scandinavian-style sample house design",
           "imageClass": "media-image-contain"
         }
@@ -1476,7 +1477,8 @@
           "title": "ReUniXchange Demonstration",
           "media": "video",
           "src": "https://www.youtube.com/embed/CQp8Uhdefsk?start=39",
-          "iframeTitle": "ReUnixchange Plugin Demo"
+          "iframeTitle": "ReUnixchange Plugin Demo",
+          "poster": "assets/images/software/posters/reunixchange.webp"
         }
       ]
     },
@@ -1491,7 +1493,7 @@
         "alt": "BIM2KnowledgeGraph logo"
       },
       "description": "From IFC model to a traceable knowledge graph, entirely in your browser. BIM2KnowledgeGraph (BIM2KG) reads an IFC model and builds a semantic knowledge graph you can trace back to the file, query with SPARQL or plain-language questions, validate with SHACL, explore next to the 3D model, and export as RDF or as a property graph.",
-      "previewImage": "assets/images/software/bim-knowledge-graph-studio-preview.png",
+      "previewImage": "assets/images/software/bim-knowledge-graph-studio-preview.webp",
       "badges": [
         {
           "label": "Web App",
@@ -1659,7 +1661,7 @@
           "type": "media",
           "title": "Knowledge Graph Studio",
           "media": "image",
-          "src": "assets/images/software/bim-knowledge-graph-studio-preview.png",
+          "src": "assets/images/software/bim-knowledge-graph-studio-preview.webp",
           "alt": "BIM2KnowledgeGraph studio: interactive knowledge graph of an IFC model with lenses, discipline legend, network metrics and model overview",
           "imageClass": "media-image-full"
         }
@@ -1671,7 +1673,7 @@
       "navIcon": "fas fa-vr-cardboard",
       "title": "BIMUniXchange",
       "description": "Seamless AEC-to-XR pipeline for immersive construction visualization, connecting Revit, ArchiCAD, and Unity for WebXR-ready BIM experiences.",
-      "previewImage": "assets/images/software/bimunixchange-aec-to-xr-pipeline.png",
+      "previewImage": "assets/images/software/bimunixchange-aec-to-xr-pipeline.webp",
       "badges": [
         {
           "label": "BIM Interoperability",
@@ -1792,7 +1794,7 @@
           "title": "BIMUniXchange Preview",
           "media": "image",
           "autoWrap": true,
-          "src": "assets/images/software/bimunixchange-aec-to-xr-pipeline.png",
+          "src": "assets/images/software/bimunixchange-aec-to-xr-pipeline.webp",
           "alt": "BIMUniXchange AEC-to-XR Pipeline",
           "imageClass": "media-image-contain"
         }
@@ -1909,7 +1911,8 @@
           "title": "BIM-VR 4D Simulation Demo",
           "media": "video",
           "src": "https://www.youtube.com/embed/KIq9kNzj4Qk",
-          "iframeTitle": "BIM-VR 4D Simulation Demo"
+          "iframeTitle": "BIM-VR 4D Simulation Demo",
+          "poster": "assets/images/software/posters/bim-vr-4d-simulation.webp"
         }
       ]
     },
@@ -2034,7 +2037,8 @@
           "title": "BIM-MR Modular Construction Demo",
           "media": "video",
           "src": "https://www.youtube.com/embed/-vKk2hvBr80",
-          "iframeTitle": "BIM-MR Modular Construction Demo"
+          "iframeTitle": "BIM-MR Modular Construction Demo",
+          "poster": "assets/images/software/posters/bim-mr-modular-construction.webp"
         }
       ]
     },
@@ -2044,7 +2048,7 @@
       "navIcon": "fas fa-cube",
       "title": "IFC Static Web Viewer",
       "description": "A browser-based, zero-install, WebXR-ready IFC building model viewer built on A-Frame and web-ifc-three. Supports IFC2X3, IFC4, and IFC4X3.",
-      "previewImage": "assets/images/software/ifc-explorer-web-viewer-screenshot.jpg",
+      "previewImage": "assets/images/software/ifc-explorer-web-viewer-screenshot.webp",
       "badges": [
         {
           "label": "IFC2X3",
@@ -2168,7 +2172,7 @@
           "title": "IFC Web Viewer Preview",
           "media": "image",
           "autoWrap": true,
-          "src": "assets/images/software/ifc-explorer-web-viewer-screenshot.jpg",
+          "src": "assets/images/software/ifc-explorer-web-viewer-screenshot.webp",
           "alt": "IFCExplorer Web Viewer Screenshot",
           "imageClass": "media-image-contain"
         }
@@ -2180,7 +2184,7 @@
       "navIcon": "fas fa-file-import",
       "title": "Ifc2Unity",
       "description": "A Unity Editor tool that converts IFC files directly into Unity scenes using IfcOpenShell (Python), preserving geometry, materials, metadata, and the full BIM spatial hierarchy.",
-      "previewImage": "assets/images/software/ifc2unity-editor-preview.jpg",
+      "previewImage": "assets/images/software/ifc2unity-editor-preview.webp",
       "badges": [
         {
           "label": "IFC",
@@ -2286,7 +2290,7 @@
           "title": "Ifc2Unity Editor Window",
           "media": "image",
           "autoWrap": true,
-          "src": "assets/images/software/ifc2unity-editor-preview.jpg",
+          "src": "assets/images/software/ifc2unity-editor-preview.webp",
           "alt": "Ifc2Unity Unity Editor Window",
           "imageClass": "media-image-contain"
         }
@@ -2298,7 +2302,7 @@
       "navIcon": "fas fa-shapes",
       "title": "IfcUSD",
       "description": "A Python package, command-line tool and browser app that converts IFC building models to OpenUSD without losing the BIM (geometry, spatial structure, attributes, properties, quantities, types, materials, classifications and relationships), and writes robot and simulation data recorded in USD back to IFC.",
-      "previewImage": "assets/images/software/ifcusd-round-trip-workflow.png",
+      "previewImage": "assets/images/software/ifcusd-round-trip-workflow.webp",
       "badges": [
         {
           "label": "IFC2X3 · IFC4 · IFC4X3 · IFC5",
@@ -2480,7 +2484,7 @@
           "title": "IFC ↔ OpenUSD Round-Trip Workflow",
           "media": "image",
           "autoWrap": true,
-          "src": "assets/images/software/ifcusd-round-trip-workflow.png",
+          "src": "assets/images/software/ifcusd-round-trip-workflow.webp",
           "alt": "IfcUSD round trip: IFC converted to OpenUSD without losing BIM information, enriched with robot and simulation data, and written back to IFC",
           "imageClass": "media-image-contain"
         }
@@ -2492,7 +2496,7 @@
       "navIcon": "fas fa-university",
       "title": "Kyung Hee University Global Campus: 3D Digital Twin",
       "description": "An interactive, geographically referenced 3D reconstruction of Kyung Hee University Global Campus in Yongin, built on CesiumJS. Real terrain at 1:1 scale, 41 campus buildings on their OpenStreetMap footprints, first-person walking and GLB export, with every estimated or stylised value labelled.",
-      "previewImage": "assets/images/software/khu-global-campus-digital-twin.png",
+      "previewImage": "assets/images/software/khu-global-campus-digital-twin.webp",
       "badges": [
         {
           "label": "Web App",
@@ -2653,7 +2657,7 @@
           "title": "Campus Digital Twin",
           "media": "image",
           "autoWrap": true,
-          "src": "assets/images/software/khu-global-campus-digital-twin.png",
+          "src": "assets/images/software/khu-global-campus-digital-twin.webp",
           "alt": "Kyung Hee University Global Campus 3D digital twin: the campus diorama on real terrain with buildings, roads and trees, beside the campus information panel",
           "imageClass": "media-image-contain"
         }

@@ -71,7 +71,7 @@
         "percentage": 70,
         "years": 5,
         "description": "Model coordination, clash detection, and 4D simulation",
-        "icon": "https://www.bentley.com/wp-content/uploads/2022/04/synchro-software-logo-black-100X100.svg?ver=1691701928"
+        "icon": "assets/icons/skills/bentley-synchro-logo.png"
       },
       {
         "name": "Rhinoceros 3D",
@@ -258,7 +258,7 @@
         "percentage": 55,
         "years": 1,
         "description": "Architectural visualization, modeling, and Simulation",
-        "icon": "https://img.logokit.com/twinmotion.com"
+        "icon": "assets/icons/skills/twinmotion-logo.png"
       },
       {
         "name": "Meta Quest 3 / VR & MR",

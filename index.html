@@ -54,15 +54,6 @@
     <!-- Performance Optimizations -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
-    <!-- Flag Counter's server is slow, so its image is requested first thing;
-         by the time the flag icon is clicked it is usually already here -->
-    <link rel="preconnect" href="https://s01.flagcounter.com" />
-    <link
-      rel="preload"
-      as="image"
-      href="https://s01.flagcounter.com/count2/2Olz/bg_FFFFFF/txt_000000/border_CCCCCC/columns_6/maxflags_250/viewers_3/labels_1/pageviews_0/flags_0/percent_0/"
-      fetchpriority="high"
-    />
     <link rel="canonical" href="https://isaddiq.github.io/" />
     <link
       rel="sitemap"
@@ -88,20 +79,6 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
-      integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <script
-      defer
-      src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
-      integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    ></script>
 
     <!-- Apply a saved theme before first paint, so a dark-mode visit never flashes light -->
     <script>
@@ -291,6 +268,40 @@
                 "position": 1,
                 "item": {
                   "@type": "ScholarlyArticle",
+                  "headline": "Element-level traceability from LLM-assisted mixed reality inspection to BIM records in modular construction",
+                  "datePublished": "2026",
+                  "isPartOf": {
+                    "@type": "Periodical",
+                    "name": "Results in Engineering"
+                  },
+                  "url": "https://doi.org/10.1016/j.rineng.2026.114767",
+                  "author": {
+                    "@id": "https://isaddiq.github.io/#person"
+                  }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "item": {
+                  "@type": "ScholarlyArticle",
+                  "headline": "Cross-platform framework for semantic BIM-to-XR data exchange in immersive construction informatics",
+                  "datePublished": "2026",
+                  "isPartOf": {
+                    "@type": "Periodical",
+                    "name": "Automation in Construction"
+                  },
+                  "url": "https://doi.org/10.1016/j.autcon.2026.106994",
+                  "author": {
+                    "@id": "https://isaddiq.github.io/#person"
+                  }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "item": {
+                  "@type": "ScholarlyArticle",
                   "headline": "Semantic-enriched framework for asynchronous bidirectional BIM data exchange with immersive visualization platform",
                   "datePublished": "2025",
                   "isPartOf": {
@@ -305,7 +316,7 @@
               },
               {
                 "@type": "ListItem",
-                "position": 2,
+                "position": 4,
                 "item": {
                   "@type": "ScholarlyArticle",
                   "headline": "Advancing BIM and game engine integration in the AEC industry: innovations, challenges, and future directions",
@@ -322,7 +333,7 @@
               },
               {
                 "@type": "ListItem",
-                "position": 3,
+                "position": 5,
                 "item": {
                   "@type": "ScholarlyArticle",
                   "headline": "Data-driven integration framework for four-dimensional building information modeling simulation in modular construction: a case study approach",
@@ -595,7 +606,8 @@
       <noscript>
         <p class="noscript-note">
           Publications, projects, tools and other lists on this site are loaded
-          with JavaScript. Please enable it to see them.
+          with JavaScript. Please enable it to see them, or browse the plain
+          lists of <a href="papers/">papers</a> and <a href="tools/">tools</a>.
         </p>
       </noscript>
 
@@ -609,29 +621,29 @@
                  data-hover on mouseleave. -->
             <div class="profile-image-container" data-hover="1">
               <img
-                src="assets/images/profile/Profile_1.png"
+                src="assets/images/profile/Profile_1.webp"
                 alt="Saddiq Ur Rehman"
                 class="profile-image main"
                 id="profileMain"
-                width="1254"
-                height="1254"
+                width="800"
+                height="800"
                 fetchpriority="high"
               />
               <img
-                src="assets/images/profile/Profile_2.jpg"
+                src="assets/images/profile/Profile_2.webp"
                 alt=""
                 class="profile-image hover hover-1"
                 loading="lazy"
-                width="960"
-                height="1280"
+                width="800"
+                height="1067"
               />
               <img
-                src="assets/images/profile/Profile_3.jpg"
+                src="assets/images/profile/Profile_3.webp"
                 alt=""
                 class="profile-image hover hover-2"
                 loading="lazy"
-                width="1080"
-                height="1080"
+                width="800"
+                height="800"
               />
             </div>
 
@@ -673,12 +685,17 @@
                 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
               </div>
             </a>
+
+            <a class="btn cv-btn" href="assets/cv/Saddiq-Ur-Rehman-CV.pdf" download>
+              <i class="fas fa-download" aria-hidden="true"></i> Download CV
+            </a>
           </div>
 
           <div class="hero-intro">
             <div class="profile-identity">
               <h1 id="home-title" tabindex="-1">Saddiq Ur Rehman</h1>
-              <p class="title">PhD in Architecture · BIM, XR &amp; Construction Robotics Researcher</p>            </div>
+              <p class="title">PhD in Architecture · BIM, XR &amp; Construction Robotics Researcher</p>
+            </div>
 
             <div class="about-intro">
               <h2 class="sr-only" id="about-title">About Me</h2>
@@ -732,7 +749,7 @@
                 </button>
               </li>
               <li>
-                <button type="button" class="research-card" data-scene="informatics" data-topic="" data-label="Construction|Informatics" data-image="assets/images/Keywords/informatics.webp" style="--accent: var(--collab-c2)">
+                <button type="button" class="research-card" data-scene="informatics" data-topic="BIM &amp; Interoperability|AI &amp; NLP|XR &amp; Game Engines|4D Simulation &amp; Digital Twins" data-label="Construction|Informatics" data-image="assets/images/Keywords/informatics.webp" style="--accent: var(--collab-c2)">
                   <span class="research-name">Construction Informatics</span>
                   <span class="research-desc">Data-driven methods supporting decisions across the project lifecycle</span>
                   <span class="research-count"></span>
@@ -833,7 +850,7 @@
       <section id="education" class="tab-content" aria-labelledby="education-title">
         <header class="tab-head">
           <div class="tab-cover education-cover">
-            <h2 class="tab-title" id="education-title" tabindex="-1">Education</h2>
+            <h1 class="tab-title" id="education-title" tabindex="-1">Education</h1>
           </div>
         </header>
 
@@ -847,7 +864,7 @@
               />
             </div>
             <div class="exp-details">
-              <h3>
+              <h2>
                 <a
                   href="https://www.khu.ac.kr"
                   class="company-name"
@@ -855,12 +872,12 @@
                   rel="noopener"
                   >Kyung Hee University, Global Campus, Korea</a
                 >
-              </h3>
+              </h2>
               <div class="role-timeline">
                 <div class="role-entry">
                   <p class="exp-duration">March 2021 - August 2026</p>
                   <div class="role-details">
-                    <h4 class="role-title">Ph.D in Architecture</h4>
+                    <h3 class="role-title">Ph.D in Architecture</h3>
                     <dl class="fact-list">
                       <div>
                         <dt>GPA</dt>
@@ -909,7 +926,7 @@
               />
             </div>
             <div class="exp-details">
-              <h3>
+              <h2>
                 <a
                   href="https://www.uetpeshawar.edu.pk"
                   class="company-name"
@@ -917,12 +934,12 @@
                   rel="noopener"
                   >University of Engineering and Technology, Peshawar</a
                 >
-              </h3>
+              </h2>
               <div class="role-timeline">
                 <div class="role-entry">
                   <p class="exp-duration">September 2015 - August 2019</p>
                   <div class="role-details">
-                    <h4 class="role-title">B.Sc. in Civil Engineering</h4>
+                    <h3 class="role-title">B.Sc. in Civil Engineering</h3>
                     <dl class="fact-list">
                       <div>
                         <dt>GPA</dt>
@@ -952,7 +969,7 @@
       <section id="experience" class="tab-content" aria-labelledby="experience-title">
         <header class="tab-head">
           <div class="tab-cover experience-cover">
-            <h2 class="tab-title" id="experience-title" tabindex="-1">Experience</h2>
+            <h1 class="tab-title" id="experience-title" tabindex="-1">Experience</h1>
           </div>
         </header>
 
@@ -965,7 +982,7 @@
       <section id="skills" class="tab-content" aria-labelledby="skills-title">
         <header class="tab-head">
           <div class="tab-cover skills-cover">
-            <h2 class="tab-title" id="skills-title" tabindex="-1">Skills</h2>
+            <h1 class="tab-title" id="skills-title" tabindex="-1">Skills</h1>
           </div>
           <p class="tab-lede">
             Each skill is rated on four levels: Basic, Intermediate, Advanced
@@ -984,7 +1001,7 @@
       <section id="publications" class="tab-content" aria-labelledby="publications-title">
         <header class="tab-head">
           <div class="tab-cover publications-cover">
-            <h2 class="tab-title" id="publications-title" tabindex="-1">Publications</h2>
+            <h1 class="tab-title" id="publications-title" tabindex="-1">Publications</h1>
           </div>
           <!-- Publication Statistics Section -->
           <div id="publication-stats" class="publication-stats tab-lede">
@@ -1076,7 +1093,7 @@
       <section id="projects" class="tab-content" aria-labelledby="projects-title">
         <header class="tab-head">
           <div class="tab-cover projects-cover">
-            <h2 class="tab-title" id="projects-title" tabindex="-1">Projects</h2>
+            <h1 class="tab-title" id="projects-title" tabindex="-1">Projects</h1>
           </div>
         </header>
 
@@ -1089,22 +1106,22 @@
       <section id="certifications" class="tab-content" aria-labelledby="certifications-title">
         <header class="tab-head">
           <div class="tab-cover certifications-cover">
-            <h2 class="tab-title" id="certifications-title" tabindex="-1">Certifications &amp; Awards</h2>
+            <h1 class="tab-title" id="certifications-title" tabindex="-1">Certifications &amp; Awards</h1>
           </div>
         </header>
 
         <div class="awards-section">
-          <h3 class="section-title">Awards &amp; Scholarships</h3>
+          <h2 class="section-title">Awards &amp; Scholarships</h2>
 
           <div class="awards-container">
             <!-- Awards will be dynamically loaded here, grouped by category -->
           </div>
         </div>
 
-        <h3 class="section-title certificates-title">
+        <h2 class="section-title certificates-title">
           Professional Certifications
-        </h3>
-        <div class="certificates-grid" id="certificates-container">
+        </h2>
+        <div id="certificates-container">
           <!-- Certificates will be dynamically loaded here -->
         </div>
       </section>
@@ -1113,13 +1130,13 @@
       <section id="activities" class="tab-content" aria-labelledby="activities-title">
         <header class="tab-head">
           <div class="tab-cover activities-cover">
-            <h2 class="tab-title" id="activities-title" tabindex="-1">Activities</h2>
+            <h1 class="tab-title" id="activities-title" tabindex="-1">Activities</h1>
           </div>
         </header>
 
         <div class="activities-container">
           <section class="activity-category">
-            <h3 class="section-title">Editorial &amp; Review Activities</h3>
+            <h2 class="section-title">Editorial &amp; Review Activities</h2>
             <dl class="review-ledger">
               <div class="review-group">
                 <dt class="compact-list-heading">Springer Nature</dt>
@@ -1169,14 +1186,14 @@
           </section>
 
           <section class="activity-category seminars-category">
-            <h3 class="section-title">Seminars &amp; Presentations</h3>
+            <h2 class="section-title">Seminars &amp; Presentations</h2>
             <div class="seminars-list" id="seminars-container">
               <!-- Seminars will be dynamically loaded here -->
             </div>
           </section>
 
           <section class="activity-category collab-category">
-            <h3 class="section-title">Collaborations/Network</h3>
+            <h2 class="section-title">Collaborations/Network</h2>
             <div
               class="collab-network"
               id="collab-network"
@@ -1283,7 +1300,7 @@
       <section id="tools" class="tab-content" aria-labelledby="tools-title">
         <header class="tab-head">
           <div class="tab-cover software-cover">
-            <h2 class="tab-title" id="tools-title" tabindex="-1">Tools</h2>
+            <h1 class="tab-title" id="tools-title" tabindex="-1">Tools</h1>
           </div>
         </header>
 
@@ -1306,7 +1323,7 @@
       <section id="contact" class="tab-content" aria-labelledby="contact-title">
         <header class="tab-head">
           <div class="tab-cover contact-cover">
-            <h2 class="tab-title" id="contact-title" tabindex="-1">Contact</h2>
+            <h1 class="tab-title" id="contact-title" tabindex="-1">Contact</h1>
           </div>
           <p class="tab-lede contact-lead">
             I welcome collaborations, research inquiries, and academic
@@ -1320,7 +1337,7 @@
         <div class="contact-container">
           <!-- Contact Information -->
           <section class="contact-block">
-            <h3 class="section-title">Contact Information</h3>
+            <h2 class="section-title">Contact Information</h2>
 
             <div class="contact-methods">
               <div class="contact-item">
@@ -1331,9 +1348,7 @@
                   <strong>Academic Email</strong>
                   <a
                     class="contact-value"
-                    href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=saddiqurrehman@khu.ac.kr"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="mailto:saddiqurrehman@khu.ac.kr"
                     >saddiqurrehman@khu.ac.kr</a
                   >
                   <span class="contact-note">Kyung Hee University</span>
@@ -1355,9 +1370,7 @@
                   <strong>Personal Email</strong>
                   <a
                     class="contact-value"
-                    href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=saddiq.r.97@gmail.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="mailto:saddiq.r.97@gmail.com"
                     >saddiq.r.97@gmail.com</a
                   >
                   <span class="contact-note">Gmail</span>
@@ -1376,7 +1389,7 @@
 
           <!-- Location -->
           <section class="contact-block">
-            <h3 class="section-title">Location</h3>
+            <h2 class="section-title">Location</h2>
 
             <div class="location-grid">
               <div class="map-container">
@@ -1385,7 +1398,7 @@
 
               <aside class="location-panel">
                 <span class="location-eyebrow">Campus</span>
-                <h4 class="location-name">Kyung Hee University</h4>
+                <h3 class="location-name">Kyung Hee University</h3>
                 <p class="location-sub">
                   Global Campus &middot; College of Engineering
                 </p>
@@ -1601,19 +1614,19 @@
 
     <!-- ─── Flag Counter popup ─── -->
     <!-- Just the counter image, shown as a popup by the flag icon in the
-         floating profile toolbar. The image (preloaded in <head>) loads with the page, so every
-         visit is counted whether or not the popup is opened. -->
+         floating profile toolbar. script.js sets its src once the page has
+         loaded, so every visit is counted whether or not the popup is opened. -->
     <div id="flag-counter-popup" class="flag-counter-popup">
       <a href="https://info.flagcounter.com/2Olz" target="_blank" rel="noopener"
         ><img
-          src="https://s01.flagcounter.com/count2/2Olz/bg_FFFFFF/txt_000000/border_CCCCCC/columns_6/maxflags_250/viewers_3/labels_1/pageviews_0/flags_0/percent_0/"
+          data-src="https://s01.flagcounter.com/count2/2Olz/bg_FFFFFF/txt_000000/border_CCCCCC/columns_6/maxflags_250/viewers_3/labels_1/pageviews_0/flags_0/percent_0/"
           alt="Flag Counter: visitors by country"
           width="578"
-          fetchpriority="high"
       /></a>
     </div>
 
     <!-- Custom JavaScript -->
+    <script src="assets/js/citation.js"></script>
     <script src="assets/js/script.js"></script>
   </body>
 </html>

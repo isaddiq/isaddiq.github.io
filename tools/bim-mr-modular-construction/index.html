@@ -1,0 +1,129 @@
+<!doctype html>
+<!-- Written by scripts/build-pages.mjs; edit the JSON files in data/ instead -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BIM-MR for Modular Construction: MR Inspection for Factory-Built Modules | Saddiq Ur Rehman</title>
+    <meta name="description" content="Mixed reality inspection system for factory-built modular units, linking discipline-layered BIM geometry and semantic metadata with real-time Unity/XR…" />
+    <meta name="author" content="Saddiq Ur Rehman" />
+    <meta name="theme-color" content="#f2f4f6" />
+    <link rel="canonical" href="https://isaddiq.github.io/tools/bim-mr-modular-construction/" />
+    <link rel="icon" href="/assets/images/meta/favicon.ico?v=2" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/meta/apple-touch-icon.png?v=2" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="BIM-MR for Modular Construction: MR Inspection for Factory-Built Modules | Saddiq Ur Rehman" />
+    <meta property="og:description" content="Mixed reality inspection system for factory-built modular units, linking discipline-layered BIM geometry and semantic metadata with real-time Unity/XR…" />
+    <meta property="og:url" content="https://isaddiq.github.io/tools/bim-mr-modular-construction/" />
+    <meta property="og:image" content="https://isaddiq.github.io/assets/images/software/posters/bim-mr-modular-construction.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("preferred-theme");
+        if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://isaddiq.github.io/tools/bim-mr-modular-construction/#software",
+      "name": "BIM-MR for Modular Construction",
+      "url": "https://isaddiq.github.io/tools/bim-mr-modular-construction/",
+      "description": "Mixed reality inspection system for factory-built modular units, linking discipline-layered BIM geometry and semantic metadata with real-time Unity/XR interaction.",
+      "image": "https://isaddiq.github.io/assets/images/software/posters/bim-mr-modular-construction.webp",
+      "applicationCategory": "DesignApplication",
+      "author": {
+        "@type": "Person",
+        "@id": "https://isaddiq.github.io/#person",
+        "name": "Saddiq Ur Rehman",
+        "url": "https://isaddiq.github.io/"
+      },
+      "sameAs": [
+        "https://github.com/isaddiq/BIMMR"
+      ],
+      "subjectOf": {
+        "@type": "SoftwareSourceCode",
+        "name": "BIM-MR for Modular Construction",
+        "codeRepository": "https://github.com/isaddiq/BIMMR"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Saddiq Ur Rehman",
+          "item": "https://isaddiq.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": "https://isaddiq.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "BIM-MR for Modular Construction",
+          "item": "https://isaddiq.github.io/tools/bim-mr-modular-construction/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="site-logo"><span class="logo-name">Saddiq Ur Rehman</span></a>
+        <nav class="page-nav" aria-label="Sections">
+          <a href="/#home">Home</a>
+          <a href="/#publications">Publications</a>
+          <a href="/#projects">Projects</a>
+          <a href="/#tools" class="active">Tools</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container page" id="main">
+      <nav class="page-crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="/tools/">Tools</a> / <span aria-current="page">BIM-MR for Modular Construction</span>
+      </nav>
+      <h1>BIM-MR for Modular Construction</h1>
+      <p>Mixed reality inspection system for factory-built modular units, linking discipline-layered BIM geometry and semantic metadata with real-time Unity/XR interaction.</p>
+      <p class="page-actions">
+        <a class="btn btn-primary" href="https://github.com/isaddiq/BIMMR">View on GitHub</a>
+      </p>
+      <img class="page-image" src="/assets/images/software/posters/bim-mr-modular-construction.webp" alt="BIM-MR for Modular Construction preview" />
+      <h2>MR Inspection for Factory-Built Modules</h2>
+      <p>BIM-MR for Modular Construction is a Unity-based mixed reality inspection system for factory-built modular units. The workflow transfers discipline-layered BIM data from ArchiCAD into Unity, preserving modular unit geometry, element identifiers, and semantic metadata for inspection on the factory floor.</p>
+      <p>The system lets inspectors project architectural, structural, MEP, and connection hardware layers into an MR environment, toggle discipline visibility, inspect component metadata, manipulate modules, and compare digital design intent with partially completed physical modular units.</p>
+      <h2>Core Capabilities</h2>
+      <ul class="page-list">
+        <li>DfMA-based modular BIM model with 3,797 building elements across architectural, structural, MEP, and connection disciplines</li>
+        <li>Python-based unique element ID assignment for repeated modular components</li>
+        <li>FBX geometry export with structured CSV metadata for element-level semantic mapping</li>
+        <li>C# metadata matching between Unity GameObject names and CSV Element_ID records</li>
+        <li>Layer-based filtering for architectural, structural, MEP, and sub-component inspection</li>
+        <li>MR transform controls for spawning, translating, rotating, scaling, and saving module states</li>
+        <li>Factory-floor inspection support for deviation checking, metadata display, and component completeness review</li>
+      </ul>
+
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-copyright">
+          &copy; Saddiq Ur Rehman <a href="/papers/">All papers</a> <a href="/tools/">All tools</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

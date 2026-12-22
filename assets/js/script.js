@@ -225,6 +225,24 @@ function handleDelegatedActionClick(event) {
         return;
     }
 
+    const pubPanelTrigger = event.target.closest('[data-pub-panel]');
+    if (pubPanelTrigger) {
+        togglePubPanel(pubPanelTrigger);
+        return;
+    }
+
+    const bibtexTrigger = event.target.closest('[data-copy-bibtex]');
+    if (bibtexTrigger) {
+        copyBibtex(bibtexTrigger);
+        return;
+    }
+
+    const videoTrigger = event.target.closest('[data-video-src]');
+    if (videoTrigger) {
+        playVideo(videoTrigger);
+        return;
+    }
+
     const projectTrigger = event.target.closest('[data-project-id]');
     if (projectTrigger) {
         event.preventDefault();
@@ -251,7 +269,8 @@ function handleDelegatedActionKeydown(event) {
     if (!(event.target instanceof Element)) return;
 
     const actionTrigger = event.target.closest('[data-close-modal], [data-close-zoom], [data-image-zoom-src], [data-award-id], [data-project-id], [data-certificate-id], [data-seminar-id]');
-    if (!actionTrigger) return;
+    // Buttons and links inside a card already answer to the keyboard
+    if (!actionTrigger || event.target.closest('button, a')) return;
 
     event.preventDefault();
     actionTrigger.click();
@@ -324,7 +343,8 @@ function renderNewsList() {
             ? `<div class="news-media-grid">
                 ${mediaImages.map(img => `
                     <figure class="news-media">
-                        <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" loading="lazy">
+                        <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" loading="lazy"
+                             ${img.fallback ? `onerror="this.onerror=null;this.src='${escapeHtml(img.fallback)}'"` : ''}>
                         ${img.caption ? `<figcaption>${escapeHtml(img.caption)}</figcaption>` : ''}
                     </figure>
                 `).join('')}
@@ -351,7 +371,7 @@ function renderNewsList() {
                     </span>
                     <i class="fas fa-chevron-down news-chevron" aria-hidden="true"></i>
                 </button>
-                <div class="news-detail" id="${panelId}" role="region">
+                <div class="news-detail" id="${panelId}">
                     <div class="news-detail-inner">
                         ${detailsText}
                         ${embed}
@@ -658,6 +678,8 @@ let newsData = [];
 let softwareData = [];
 let collaborationsData = null;
 let scholarData = null;
+// Papers and tools that have a page of their own, by id
+let sitePages = {};
 
 // ==========================================================================
 // Data Loading Functions
@@ -677,7 +699,8 @@ async function loadDataFromJSON() {
         loadNewsData(),
         loadSoftwareData(),
         loadCollaborationsData(),
-        loadScholarData()
+        loadScholarData(),
+        loadSitePages()
     ];
 
     try {
@@ -685,6 +708,19 @@ async function loadDataFromJSON() {
         console.log('All data loaded successfully from JSON files');
     } catch (error) {
         console.error('Error loading some JSON files:', error);
+    }
+}
+
+/**
+ * Load the list of paper and tool pages written by scripts/build-pages.mjs.
+ * Without it, publication titles are simply not links.
+ */
+async function loadSitePages() {
+    try {
+        const response = await fetch('data/pages.json');
+        if (response.ok) sitePages = await response.json();
+    } catch (error) {
+        console.error('Error loading pages.json:', error);
     }
 }
 
@@ -1341,7 +1377,7 @@ function loadSkillsContent() {
     if (Object.keys(skillsData).length === 0) {
         skillsContainer.innerHTML = `
             <div class="pub-filter-empty">
-                <h3>Skills data not available</h3>
+                <h2>Skills data not available</h2>
                 <p>Please ensure skills.json file is present in the data folder.</p>
             </div>
         `;
@@ -1350,7 +1386,7 @@ function loadSkillsContent() {
     
     const skillsHTML = Object.entries(skillsData).map(([key, category]) => `
         <div class="skill-category">
-            <h3><i class="${category.icon}"></i> ${category.title}</h3>
+            <h2><i class="${category.icon}"></i> ${category.title}</h2>
             <div class="skills-grid">
                 ${category.skills.map(skill => {
                     const step = skillLevelStep(skill.level);
@@ -1394,35 +1430,9 @@ function loadPublicationStats() {
     const koreanCount = (publicationsData.korean_conferences || publicationsData.korean || []).length;
     const reportCount = (publicationsData.technical_reports || publicationsData.reports || []).length;
     const totalCount = journalCount + conferenceCount + koreanCount + reportCount;
-    // Sum of journal impact factors, rounded to dodge float noise (62.300000001)
-    const cumulativeIF = (publicationsData.journals || [])
-        .reduce((sum, p) => sum + (Number(p.impactFactor) || 0), 0);
-    const cumulativeIFText = (Math.round(cumulativeIF * 10) / 10).toFixed(1);
 
-    // Publications per year, across every type
-    const perYear = new Map();
-    PUB_TYPES.flatMap(pubTypeList).forEach(pub => {
-        const year = Number(pub.year);
-        if (year) perYear.set(year, (perYear.get(year) || 0) + 1);
-    });
-    const years = [...perYear.keys()];
-    const firstYear = Math.min(...years);
-    const lastYear = Math.max(...years);
-    const peak = Math.max(...perYear.values());
-    let bars = '';
-    for (let year = firstYear; years.length && year <= lastYear; year++) {
-        const n = perYear.get(year) || 0;
-        const label = `${n} publication${n === 1 ? '' : 's'} in ${year}`;
-        bars += `
-            <li class="pub-year" title="${label}" aria-label="${label}">
-                <span class="pub-year-count" aria-hidden="true">${n || ''}</span>
-                <span class="pub-year-bar" style="height: ${(n / peak * 100).toFixed(1)}%" aria-hidden="true"></span>
-                <span class="pub-year-label" aria-hidden="true">${year}</span>
-            </li>`;
-    }
-
-    const stat = (value, label, title) => `
-        <div class="stat-item"${title ? ` title="${title}"` : ''}>
+    const stat = (value, label) => `
+        <div class="stat-item">
             <span class="stat-number">${value}</span>
             <span class="stat-label">${label}</span>
         </div>`;
@@ -1434,12 +1444,7 @@ function loadPublicationStats() {
             ${stat(conferenceCount, 'International conferences')}
             ${stat(koreanCount, 'Korean conferences')}
             ${stat(reportCount, 'Technical reports')}
-            ${stat(cumulativeIFText, 'Cumulative impact factor', `Sum of the impact factors of all ${journalCount} journal articles`)}
         </div>
-        <figure class="pub-years">
-            <figcaption>Publications per year</figcaption>
-            <ol class="pub-years-chart">${bars}</ol>
-        </figure>
     `;
 
     // Update navigation button counts
@@ -1767,7 +1772,7 @@ function pubVisibleItems(list) {
  */
 function pubSectionTitle(tab, count) {
     const type = PUB_TYPES.find(t => t.tab === tab);
-    return `<h3 class="pub-section-title">${type ? type.label : ''}<span class="count-badge">${count}</span></h3>`;
+    return `<h2 class="pub-section-title">${type ? type.label : ''}<span class="count-badge">${count}</span></h2>`;
 }
 
 /**
@@ -1820,7 +1825,7 @@ function loadJournals() {
     if (journals.length === 0) {
         journalsContainer.innerHTML = `
             <div class="pub-filter-empty">
-                <h3>No journal publications found</h3>
+                <h2>No journal publications found</h2>
                 <p>Please check the publications.json file.</p>
             </div>
         `;
@@ -1830,16 +1835,18 @@ function loadJournals() {
     pubRenderList(journalsContainer, 'journals', journals, (pub, number) => `
         <div class="publication-item">
             <div class="publication-number">${number}</div>
-            <div class="pub-title">${pub.title}</div>
+            <div class="pub-title">${pubTitle(pub)}</div>
             <div class="pub-authors">${formatAuthors(pub.authors)}</div>
             <div class="pub-journal">${[pub.journal, pub.volume, pub.pages].filter(Boolean).join(', ')} (${pub.year})</div>
             <div class="pub-details">
                 ${pub.impactFactor ? `<span class="pub-badge impact-factor">IF: ${pub.impactFactor}</span>` : ''}
                 ${pub.category ? `<span class="pub-badge">${pub.category}${pub.quartile ? ', ' + pub.quartile : ''}</span>` : ''}
                 ${pub.badges ? pub.badges.map(badge => `<span class="pub-badge ${getBadgeClass(badge)}">${badge}</span>`).join('') : ''}
-                ${pub.doi && pub.doi !== '#' ? `<a href="${pub.doi}" class="doi-link" target="_blank" rel="noopener">DOI Link</a>` : (pub.status ? `<span class="pub-badge ${getBadgeClass(pub.status)}">${escapeHtml(pub.status)}</span>` : '')}
+                ${pub.doi && pub.doi !== '#' ? pubLinks(pub) : (pub.status ? `<span class="pub-badge ${getBadgeClass(pub.status)}">${escapeHtml(pub.status)}</span>` : '')}
                 ${pubCitedByBadge(pub)}
+                ${pubPanelButtons(pub)}
             </div>
+            ${pubPanels(pub)}
         </div>
     `);
 }
@@ -1859,7 +1866,7 @@ function loadConferences() {
     if (conferences.length === 0) {
         conferencesContainer.innerHTML = `
             <div class="pub-filter-empty">
-                <h3>No conference publications found</h3>
+                <h2>No conference publications found</h2>
                 <p>Please check the publications.json file.</p>
             </div>
         `;
@@ -1869,15 +1876,17 @@ function loadConferences() {
     pubRenderList(conferencesContainer, 'conferences', conferences, (pub, number) => `
         <div class="publication-item">
             <div class="publication-number">${number}</div>
-            <div class="pub-title">${pub.title}</div>
+            <div class="pub-title">${pubTitle(pub)}</div>
             <div class="pub-authors">${formatAuthors(pub.authors)} (${pub.year})</div>
             <div class="pub-journal">${pub.conference}${pub.location ? `, ${pub.location}` : ''}${pub.date ? `, ${pub.date}` : ''}</div>
             <div class="pub-details">
                 ${pub.pages ? `<span class="pub-badge">Pages: ${pub.pages}</span>` : ''}
                 ${pub.publisher ? `<span class="pub-badge">Publisher: ${pub.publisher}</span>` : ''}
-                ${pub.doi ? `<a href="${pub.doi}" class="doi-link" target="_blank" rel="noopener">DOI Link</a>` : ''}
+                ${pubLinks(pub)}
                 ${pubCitedByBadge(pub)}
+                ${pubPanelButtons(pub)}
             </div>
+            ${pubPanels(pub)}
         </div>
     `);
 }
@@ -1897,7 +1906,7 @@ function loadKoreanConferences() {
     if (korean.length === 0) {
         koreanContainer.innerHTML = `
             <div class="pub-filter-empty">
-                <h3>No Korean conference publications found</h3>
+                <h2>No Korean conference publications found</h2>
                 <p>Please check the publications.json file.</p>
             </div>
         `;
@@ -1907,13 +1916,15 @@ function loadKoreanConferences() {
     pubRenderList(koreanContainer, 'korean', korean, (pub, number) => `
         <div class="publication-item">
             <div class="publication-number">${number}</div>
-            <div class="pub-title">${pub.title}</div>
+            <div class="pub-title">${pubTitle(pub)}</div>
             <div class="pub-authors">${formatAuthors(pub.authors)} (${pub.year})</div>
             <div class="pub-journal">${pub.conference}${pub.volume ? `, ${pub.volume}` : ''}${pub.pages ? `, ${pub.pages}` : ''}</div>
             <div class="pub-details">
                 ${pub.badges ? pub.badges.map(badge => `<span class="pub-badge ${getBadgeClass(badge)}">${badge}</span>`).join('') : ''}
                 ${pubCitedByBadge(pub)}
+                ${pubPanelButtons(pub)}
             </div>
+            ${pubPanels(pub)}
         </div>
     `);
 }
@@ -1933,7 +1944,7 @@ function loadTechnicalReports() {
     if (reports.length === 0) {
         reportsContainer.innerHTML = `
             <div class="pub-filter-empty">
-                <h3>No technical reports found</h3>
+                <h2>No technical reports found</h2>
                 <p>Please check the publications.json file.</p>
             </div>
         `;
@@ -1943,15 +1954,73 @@ function loadTechnicalReports() {
     pubRenderList(reportsContainer, 'reports', reports, (pub, number) => `
         <div class="publication-item">
             <div class="publication-number">${number}</div>
-            <div class="pub-title">${pub.title}</div>
+            <div class="pub-title">${pubTitle(pub)}</div>
             <div class="pub-authors">${formatAuthors(pub.authors)} (${pub.year})</div>
             <div class="pub-journal">${pub.journal}${pub.volume ? `, ${pub.volume}` : ''}${pub.pages ? `, pages ${pub.pages}` : ''}</div>
             <div class="pub-details">
                 ${pub.link ? `<a href="${pub.link}" class="doi-link" target="_blank" rel="noopener">${escapeHtml(pub.linkLabel || 'View Report')}</a>` : ''}
                 ${pubCitedByBadge(pub)}
+                ${pubPanelButtons(pub)}
             </div>
+            ${pubPanels(pub)}
         </div>
     `);
+}
+
+/**
+ * A publication's title, linked to its own page when scripts/build-pages.mjs
+ * has made one (data/pages.json).
+ */
+function pubTitle(pub) {
+    const page = (sitePages.papers || {})[pub.id];
+    return page ? `<a href="${escapeHtml(page)}">${pub.title}</a>` : pub.title;
+}
+
+/**
+ * Links to the paper itself: its DOI (or wherever else it is published), a
+ * free PDF, and whether it is open access.
+ */
+function pubLinks(pub) {
+    if (!pub.doi) return '';
+    const label = PubCite.doiOf(pub) ? 'DOI Link' : 'View Source';
+    const access = pub.openAccess
+        ? `<span class="pub-badge"${pub.license ? ` title="${escapeHtml(pub.license)}"` : ''}>Open access</span>`
+        : '';
+    const pdf = pub.pdf
+        ? `<a href="${escapeHtml(pub.pdf)}" class="doi-link" target="_blank" rel="noopener" aria-label="PDF of ${escapeHtml(pub.title)}">PDF</a>`
+        : '';
+    return `${access}<a href="${escapeHtml(pub.doi)}" class="doi-link" target="_blank" rel="noopener">${label}</a>${pdf}`;
+}
+
+/**
+ * Buttons that open a publication's abstract and its BibTeX entry below it.
+ */
+function pubPanelButtons(pub) {
+    const button = (kind, label) => `
+        <button type="button" class="pub-action" data-pub-panel="${kind}-${pub.id}" aria-expanded="false" aria-controls="${kind}-${pub.id}">${label}</button>`;
+    return `${pub.abstract ? button('abstract', 'Abstract') : ''}${button('cite', 'Cite')}`;
+}
+
+function pubPanels(pub) {
+    return `
+        ${pub.abstract ? `<div class="pub-panel" id="abstract-${pub.id}" hidden><p>${escapeHtml(pub.abstract)}</p></div>` : ''}
+        <div class="pub-panel" id="cite-${pub.id}" hidden>
+            <pre class="pub-bibtex" tabindex="0">${escapeHtml(PubCite.bibtex(pub))}</pre>
+            <button type="button" class="pub-action" data-copy-bibtex>Copy BibTeX</button>
+        </div>`;
+}
+
+function togglePubPanel(button) {
+    const panel = document.getElementById(button.dataset.pubPanel);
+    if (!panel) return;
+    panel.hidden = !panel.hidden;
+    button.setAttribute('aria-expanded', String(!panel.hidden));
+}
+
+async function copyBibtex(button) {
+    const copied = await copyTextToClipboard(button.parentElement.querySelector('.pub-bibtex').textContent);
+    button.textContent = copied ? 'Copied' : 'Copy failed';
+    setTimeout(() => { button.textContent = 'Copy BibTeX'; }, 1800);
 }
 
 /**
@@ -2001,7 +2070,7 @@ function loadExperienceContent() {
     if (experienceData.length === 0) {
         experienceContainer.innerHTML = `
             <div class="pub-filter-empty">
-                <h3>No experience data found</h3>
+                <h2>No experience data found</h2>
                 <p>Please check the experience.json file.</p>
             </div>
         `;
@@ -2063,12 +2132,12 @@ function renderExperienceGroup({ org, roles }) {
                 }
             </div>
             <div class="exp-details">
-                <h3>
+                <h2>
                     ${website === '#'
                         ? name
                         : `<a href="${website}" class="company-name" target="_blank" rel="noopener">${name}</a>`
                     }
-                </h3>
+                </h2>
                 ${sharedDepartment ? `<p class="exp-department">${sharedDepartment}</p>` : ''}
                 <div class="role-timeline">
                     ${roles.map(role => renderExperienceRole(role, sharedDepartment)).join('')}
@@ -2076,6 +2145,19 @@ function renderExperienceGroup({ org, roles }) {
             </div>
         </article>
     `;
+}
+
+/**
+ * A labelled list of a role's responsibilities or achievements.
+ */
+function renderRolePoints(label, points) {
+    const items = [].concat(points || []);
+    if (!items.length) return '';
+    return `
+        <p><strong>${label}</strong></p>
+        <ul class="role-points">
+            ${items.map(item => `<li>${item}</li>`).join('')}
+        </ul>`;
 }
 
 /**
@@ -2096,13 +2178,13 @@ function renderExperienceRole(exp, sharedDepartment) {
         <div class="role-entry${isCurrent ? ' role-current' : ''}">
             <p class="exp-duration">${duration}</p>
             <div class="role-details">
-                <h4 class="role-title">${exp.position || exp.title}</h4>
+                <h3 class="role-title">${exp.position || exp.title}</h3>
                 ${unit}
                 ${!sharedDepartment && exp.department ? `<p><strong>Department:</strong> ${exp.department}</p>` : ''}
                 ${exp.course ? `<p><strong>Course:</strong> ${exp.course}</p>` : ''}
                 ${exp.task ? `<p><strong>Task:</strong> ${exp.task}</p>` : ''}
-                ${exp.primary_responsibilities ? `<p><strong>Responsibilities:</strong> ${Array.isArray(exp.primary_responsibilities) ? exp.primary_responsibilities[0] : exp.primary_responsibilities}</p>` : ''}
-                ${exp.responsibilities ? `<p><strong>Responsibilities:</strong> ${exp.responsibilities}</p>` : ''}
+                ${renderRolePoints('Responsibilities', exp.primary_responsibilities || exp.responsibilities)}
+                ${renderRolePoints('Achievements', exp.achievements)}
             </div>
         </div>
     `;
@@ -2135,7 +2217,7 @@ function loadProjectsContent() {
     if (projectsData.length === 0) {
         projectsContainer.innerHTML = `
             <div class="pub-filter-empty">
-                <h3>No projects found</h3>
+                <h2>No projects found</h2>
                 <p>Please check the projects.json file.</p>
             </div>
         `;
@@ -2156,7 +2238,7 @@ function loadProjectsContent() {
         const description = project.description || project.detailed_description;
 
         return `
-        <article class="project-card" data-project-id="${project.id}" role="button" tabindex="0">
+        <article class="project-card" data-project-id="${project.id}">
             <div class="project-image">
                 ${project.image ? projectPicture(project, `
                     <img src="${project.image}" alt="${escapeHtml(project.title)}" class="project-card-image" loading="lazy"
@@ -2170,7 +2252,7 @@ function loadProjectsContent() {
                     <span class="project-duration">${project.duration}</span>
                     ${project.status ? `<span class="project-status${isOngoing(project) ? ' is-ongoing' : ''}">${project.status}</span>` : ''}
                 </div>
-                <h3 class="project-title">${project.title}</h3>
+                <h2 class="project-title">${project.title}</h2>
                 <div class="project-role">${project.role}</div>
                 ${funding ? `<div class="project-funding">${funding}</div>` : ''}
                 ${description ? `<p class="project-description">${description}</p>` : ''}
@@ -2179,7 +2261,7 @@ function loadProjectsContent() {
                         ${technologies.slice(0, 6).map(tech => `<span class="chip">${tech}</span>`).join('')}
                     </div>
                 ` : ''}
-                <span class="project-more">View details</span>
+                <button type="button" class="project-more" aria-label="View details: ${escapeHtml(project.title)}">View details</button>
             </div>
         </article>
         `;
@@ -2202,7 +2284,7 @@ function parseProjectDatePart(text) {
     if (!year) return 0;
 
     const monthKey = Object.keys(PROJECT_MONTHS).find(
-        key => new RegExp('\b' + key, 'i').test(text)
+        key => new RegExp('\\b' + key, 'i').test(text)
     );
 
     return Number(year) * 100 + (monthKey ? PROJECT_MONTHS[monthKey] : 1);
@@ -2426,7 +2508,7 @@ function loadCertificatesContent() {
             awardGroups.get(category).push(award);
         });
         awardsContainer.innerHTML = [...awardGroups].map(([category, items]) => `
-            <h4 class="compact-list-heading">${category}</h4>
+            <h3 class="compact-list-heading">${category}</h3>
             <ul class="award-list">
                 ${items.map(award => `
                     <li class="award-item">
@@ -2448,25 +2530,49 @@ function loadCertificatesContent() {
     if (certifications.length === 0) {
         certificatesContainer.innerHTML = `
             <div class="pub-filter-empty">
-                <h3>No certifications found</h3>
+                <h2>No certifications found</h2>
                 <p>Please check the certificates.json file.</p>
             </div>
         `;
         return;
     }
 
-    certificatesContainer.innerHTML = certifications.map(cert => `
-        <div class="certificate-card" data-certificate-id="${cert.id}" role="button" tabindex="0">
-            <div class="certificate-image">
-                ${cert.image ?
-                    `<img src="${cert.image}" alt="${escapeHtml(cert.title)} (${escapeHtml(cert.issuer || '')})" loading="lazy" data-fallback-icon="fas fa-certificate">` :
-                    `<i class="fas fa-certificate"></i>`
-                }
-            </div>
-            <div class="certificate-caption">${cert.title}</div>
-        </div>
+    const groups = new Map(CERTIFICATE_GROUPS.map(name => [name, []]));
+    certifications.forEach(cert => {
+        const name = cert.group || 'Other Training';
+        if (!groups.has(name)) groups.set(name, []);
+        groups.get(name).push(certificateCard(cert));
+    });
+
+    certificatesContainer.innerHTML = [...groups].filter(([, cards]) => cards.length).map(([name, cards]) => `
+        <h3 class="compact-list-heading">${escapeHtml(name)}</h3>
+        <div class="certificates-grid">${cards.join('')}</div>
     `).join('');
     attachImageFallbacks(certificatesContainer);
+}
+
+// Order of the certificate groups; any other group follows them
+const CERTIFICATE_GROUPS = ['Award Certificates', 'Peer Review', 'Conferences & Publications', 'Unity & XR', 'Programming & BIM', 'Other Training'];
+
+/**
+ * One certificate. Peer reviews are captioned with the journal, since their
+ * titles are all alike.
+ */
+function certificateCard(cert) {
+    const src = cert.thumb || cert.image;
+    const caption = cert.journal
+        ? `${escapeHtml(cert.journal)} <span class="certificate-note">${escapeHtml(cert.issuer)}, ${escapeHtml(cert.date)}</span>`
+        : cert.title;
+    return `
+        <div class="certificate-card" data-certificate-id="${cert.id}" role="button" tabindex="0">
+            <div class="certificate-image">
+                ${src
+                    ? `<img src="${src}" alt="" loading="lazy" data-fallback-icon="fas fa-certificate">`
+                    : `<i class="fas fa-certificate"></i>`
+                }
+            </div>
+            <div class="certificate-caption">${caption}</div>
+        </div>`;
 }
 
 /**
@@ -2493,7 +2599,7 @@ function openCertificateModal(certId) {
         <h2 class="modal-title">${cert.title}</h2>
         ${cert.image ? `
             <figure class="modal-figure modal-certificate-image">
-                <img src="${cert.image}" alt="${cert.title}" class="modal-certificate-preview" data-image-zoom-src="${cert.image}" data-image-zoom-alt="${cert.title}">
+                <img src="${cert.preview || cert.image}" alt="${cert.title}" class="modal-certificate-preview" data-image-zoom-src="${cert.image}" data-image-zoom-alt="${cert.title}">
                 <figcaption class="modal-hint">Click image to enlarge</figcaption>
             </figure>
         ` : `
@@ -2741,13 +2847,13 @@ function initializeKeyboardNavigation() {
 // ==========================================================================
 
 /**
- * Number of publications tagged with a topic (every publication for '').
- * @param {string} topic - a publications.json topic
+ * Number of publications tagged with any of the given topics.
+ * @param {string} topics - publications.json topics, separated by "|"
  */
-function countPublicationsForTopic(topic) {
-    const everything = PUB_TYPES.flatMap(pubTypeList);
-    if (!topic) return everything.length;
-    return everything.filter(pub => (pub.topics || []).includes(topic)).length;
+function countPublicationsForTopic(topics) {
+    const wanted = topics.split('|');
+    return PUB_TYPES.flatMap(pubTypeList)
+        .filter(pub => (pub.topics || []).some(topic => wanted.includes(topic))).length;
 }
 
 /**
@@ -3010,9 +3116,9 @@ window.toggleMobileMenu = toggleMobileMenu;
 
 // FLAG COUNTER JS
 
-// The counter image is preloaded in <head> and sits in the page's HTML, so it
-// loads (and counts the visit) on every page view; the popup is just that
-// image and only decides when it is shown.
+// Loading the counter image is what counts the visit, so it is requested on
+// every page view, but only once the page itself has finished loading. The
+// popup is just that image and only decides when it is shown.
 function initializeFlagCounterPopup() {
     const popup = document.getElementById("flag-counter-popup");
     const icon  = document.querySelector(".social-icon.flag-counter-icon");
@@ -3020,6 +3126,12 @@ function initializeFlagCounterPopup() {
 
     const img = popup.querySelector("img");
     let isOpen = false;
+
+    function loadCounter() {
+        if (img && !img.src) img.src = img.dataset.src;
+    }
+    if (document.readyState === "complete") loadCounter();
+    else window.addEventListener("load", loadCounter, { once: true });
 
     function positionPopup() {
         const gap  = 12;
@@ -3055,6 +3167,7 @@ function initializeFlagCounterPopup() {
     }
 
     function openPopup() {
+        loadCounter();
         // Render invisibly first so the popup can be measured and placed
         popup.style.visibility = "hidden";
         popup.style.display    = "block";
@@ -3152,7 +3265,7 @@ function renderSoftwareTool(tool, active) {
         <div id="${escapeHtml(tool.id)}" class="tool-content${active ? ' active' : ''}">
             <div class="tool-header">
                 ${logoHtml}
-                <h3 class="${logoHtml ? 'sr-only' : 'section-title'}">${escapeHtml(tool.title)}</h3>
+                <h2 class="${logoHtml ? 'sr-only' : 'section-title'}">${escapeHtml(tool.title)}</h2>
                 <p class="tool-description">${escapeHtml(tool.description || '')}</p>
                 ${badgesHtml}
                 ${actionsHtml}
@@ -3169,12 +3282,12 @@ function renderSoftwareSection(section) {
         case 'info':
             // Paragraphs may contain trusted inline HTML (<strong>, <code>).
             return `<div class="tool-info-section">
-                <h4 class="info-title">${escapeHtml(section.title)}</h4>
+                <h3 class="info-title">${escapeHtml(section.title)}</h3>
                 ${(section.paragraphs || []).map(p => `<p class="bio-text">${p}</p>`).join('')}
             </div>`;
         case 'features':
             return `<div class="tool-info-section">
-                <h4 class="info-title">${escapeHtml(section.title)}</h4>
+                <h3 class="info-title">${escapeHtml(section.title)}</h3>
                 <ul class="software-features-list">
                     ${(section.items || []).map(it => `<li><i class="${escapeHtml(it.icon || 'fas fa-check')}"></i>${it.html}</li>`).join('')}
                 </ul>
@@ -3185,7 +3298,7 @@ function renderSoftwareSection(section) {
             </div>`;
         case 'code':
             return `<div class="tool-info-section">
-                <h4 class="info-title">${escapeHtml(section.title)}</h4>
+                <h3 class="info-title">${escapeHtml(section.title)}</h3>
                 ${(section.paragraphs || []).map(p => `<p class="bio-text">${p}</p>`).join('')}
                 <pre class="install-code-block"><code>${escapeHtml(section.code || '')}</code></pre>
             </div>`;
@@ -3204,7 +3317,7 @@ function renderSoftwareFeatureCard(card) {
         <div class="exp-header">
             <div class="company-logo"><i class="${escapeHtml(card.icon || 'fas fa-cube')}"></i></div>
             <div class="exp-details">
-                <h4>${escapeHtml(card.title)}</h4>
+                <h3>${escapeHtml(card.title)}</h3>
                 <p class="company-name">${escapeHtml(card.subtitle || '')}</p>
                 <p class="exp-duration">${escapeHtml(card.duration || '')}</p>
             </div>
@@ -3217,14 +3330,36 @@ function renderSoftwareMedia(section) {
     const sectionClass = section.media === 'video' ? 'tool-video-section' : 'tool-info-section';
     const wrapClass = section.autoWrap ? 'video-wrapper media-wrapper-auto' : 'video-wrapper';
     const inner = section.media === 'video'
-        ? `<iframe src="${escapeHtml(section.src)}" title="${escapeHtml(section.iframeTitle || section.title || '')}" allowfullscreen></iframe>`
-        : `<img src="${escapeHtml(section.src)}" alt="${escapeHtml(section.alt || '')}" class="${escapeHtml(section.imageClass || 'media-image-contain')}">`;
+        ? `<button type="button" class="video-play" data-video-src="${escapeHtml(section.src)}" data-video-title="${escapeHtml(section.iframeTitle || section.title || '')}"
+                aria-label="Play video: ${escapeHtml(section.iframeTitle || section.title || '')}">
+                ${section.poster ? `<img src="${escapeHtml(section.poster)}" alt="" loading="lazy">` : ''}
+                <i class="fas fa-play" aria-hidden="true"></i>
+           </button>`
+        : `<img loading="lazy" src="${escapeHtml(section.src)}" alt="${escapeHtml(section.alt || '')}" class="${escapeHtml(section.imageClass || 'media-image-contain')}">`;
     return `<div class="${sectionClass}">
-        <h4 class="info-title">${escapeHtml(section.title)}</h4>
+        <h3 class="info-title">${escapeHtml(section.title)}</h3>
         <div class="${wrapClass}">
             ${inner}
         </div>
     </div>`;
+}
+
+/**
+ * Swap a video's poster for the YouTube player, so nothing is requested from
+ * YouTube until the visitor presses play.
+ */
+function playVideo(button) {
+    const url = new URL(button.dataset.videoSrc);
+    url.hostname = 'www.youtube-nocookie.com';
+    url.searchParams.set('autoplay', '1');
+    const frame = document.createElement('iframe');
+    frame.src = url.href;
+    frame.title = button.dataset.videoTitle;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.allowFullscreen = true;
+    button.replaceWith(frame);
+    frame.focus();
 }
 
 /**
@@ -3270,109 +3405,32 @@ function initializeSoftwareTools() {
 // Contact Tab Functions
 // ==========================================================================
 
-/**
- * Initialize EmailJS
- */
-function initializeEmailJS() {
-    if (typeof emailjs !== 'undefined') {
-        emailjs.init("YOUR_PUBLIC_KEY"); // Replace with your actual EmailJS public key
-        console.log('EmailJS initialized');
-    } else {
-        console.log('EmailJS not available - using fallback');
-    }
-}
+const LEAFLET_URL = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+const LEAFLET_SRI = 'sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==';
+const LEAFLET_CSS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+const LEAFLET_CSS_SRI = 'sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==';
+let leafletPromise = null;
 
 /**
- * Handle contact form submission
+ * Load Leaflet the first time a map is shown (Contact, and the country view
+ * of the collaboration network).
  */
-function handleFormSubmission(e) {
-    e.preventDefault();
-
-    const submitBtn = document.getElementById('submitBtn');
-    const messageAlert = document.getElementById('messageAlert');
-
-    if (!submitBtn || !messageAlert) {
-        console.error('Required form elements not found');
-        return;
-    }
-
-    // Validate form
-    if (!validateForm()) {
-        return;
-    }
-
-    // Disable submit button while the message is being sent
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending...';
-
-    // Get form data
-    const formData = {
-        name: document.getElementById('name')?.value || '',
-        email: document.getElementById('email')?.value || '',
-        subject: document.getElementById('subject')?.value || '',
-        message: document.getElementById('message')?.value || '',
-        to_email: 'saddiq.r.97@gmail.com'
-    };
-
-    // Simulate email sending (replace with actual EmailJS when configured)
-    setTimeout(() => {
-        showMessage('success', 'Thank you! Your message has been sent successfully. I will get back to you within 24 hours.');
-        const form = document.getElementById('contactForm');
-        if (form) form.reset();
-
-        // Reset submit button
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
-    }, 2000);
-}
-
-/**
- * Show success or error message
- */
-function showMessage(type, text) {
-    const messageAlert = document.getElementById('messageAlert');
-    if (!messageAlert) return;
-
-    messageAlert.className = `message ${type}`;
-    messageAlert.innerHTML = `
-        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
-        ${text}
-    `;
-
-    if (messageAlert.classList) {
-        messageAlert.classList.add('show');
-    }
-
-    // Hide message after 5 seconds
-    setTimeout(() => {
-        if (messageAlert.classList) {
-            messageAlert.classList.remove('show');
-        }
-    }, 5000);
-}
-
-/**
- * Form validation
- */
-function validateForm() {
-    const name = document.getElementById('name')?.value?.trim() || '';
-    const email = document.getElementById('email')?.value?.trim() || '';
-    const subject = document.getElementById('subject')?.value?.trim() || '';
-    const message = document.getElementById('message')?.value?.trim() || '';
-
-    if (!name || !email || !subject || !message) {
-        showMessage('error', 'Please fill in all required fields.');
-        return false;
-    }
-
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-        showMessage('error', 'Please enter a valid email address.');
-        return false;
-    }
-
-    return true;
+function loadLeaflet() {
+    if (leafletPromise) return leafletPromise;
+    const add = (tag, attributes) => new Promise((resolve, reject) => {
+        const el = Object.assign(document.createElement(tag), attributes,
+            { crossOrigin: 'anonymous', referrerPolicy: 'no-referrer', onload: resolve, onerror: reject });
+        // Ahead of the site's stylesheet, which adjusts some of Leaflet's styles
+        document.head.insertBefore(el, document.querySelector('link[href^="assets/css/styles.css"]'));
+    });
+    leafletPromise = Promise.all([
+        add('link', { rel: 'stylesheet', href: LEAFLET_CSS_URL, integrity: LEAFLET_CSS_SRI }),
+        add('script', { src: LEAFLET_URL, integrity: LEAFLET_SRI })
+    ]).catch(error => {
+        leafletPromise = null; // try again the next time a map is shown
+        throw error;
+    });
+    return leafletPromise;
 }
 
 /**
@@ -3380,8 +3438,10 @@ function validateForm() {
  */
 let mapInstance = null;
 
-function initializeMap() {
-    if (typeof L === 'undefined') {
+async function initializeMap() {
+    try {
+        await loadLeaflet();
+    } catch (error) {
         console.error('Leaflet not loaded');
         return;
     }
@@ -4183,7 +4243,7 @@ function renderCollabPanel() {
     const title = mode === 'university' ? 'Organizations' : mode === 'country' ? 'Countries' : 'Co-authors';
     panel.innerHTML = `
         <div class="collab-panel-head">
-            <h4>${title}</h4>
+            <h3>${title}</h3>
             <span>Joint publications</span>
         </div>
         <ol class="collab-list">${rows}</ol>`;
@@ -4762,7 +4822,13 @@ function collabFitMap() {
 function renderCollabMap(fit) {
     const el = document.getElementById('collab-map');
     const data = collaborationsData;
-    if (!el || !data || typeof L === 'undefined') return;
+    if (!el || !data) return;
+    if (typeof L === 'undefined') {
+        loadLeaflet().then(() => {
+            if (collabNet.mode === 'country') renderCollabMap(fit);
+        }).catch(() => console.error('Leaflet not loaded'));
+        return;
+    }
 
     if (!collabNet.map) {
         collabNet.map = L.map(el, {

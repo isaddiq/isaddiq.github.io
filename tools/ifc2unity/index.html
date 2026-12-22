@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- Written by scripts/build-pages.mjs; edit the JSON files in data/ instead -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ifc2Unity: IFC to Unity Importer | Saddiq Ur Rehman</title>
+    <meta name="description" content="A Unity Editor tool that converts IFC files directly into Unity scenes using IfcOpenShell (Python), preserving geometry, materials, metadata, and the full…" />
+    <meta name="author" content="Saddiq Ur Rehman" />
+    <meta name="theme-color" content="#f2f4f6" />
+    <link rel="canonical" href="https://isaddiq.github.io/tools/ifc2unity/" />
+    <link rel="icon" href="/assets/images/meta/favicon.ico?v=2" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/meta/apple-touch-icon.png?v=2" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Ifc2Unity: IFC to Unity Importer | Saddiq Ur Rehman" />
+    <meta property="og:description" content="A Unity Editor tool that converts IFC files directly into Unity scenes using IfcOpenShell (Python), preserving geometry, materials, metadata, and the full…" />
+    <meta property="og:url" content="https://isaddiq.github.io/tools/ifc2unity/" />
+    <meta property="og:image" content="https://isaddiq.github.io/assets/images/software/ifc2unity-editor-preview.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("preferred-theme");
+        if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://isaddiq.github.io/tools/ifc2unity/#software",
+      "name": "Ifc2Unity",
+      "url": "https://isaddiq.github.io/tools/ifc2unity/",
+      "description": "A Unity Editor tool that converts IFC files directly into Unity scenes using IfcOpenShell (Python), preserving geometry, materials, metadata, and the full BIM spatial hierarchy.",
+      "image": "https://isaddiq.github.io/assets/images/software/ifc2unity-editor-preview.webp",
+      "applicationCategory": "DesignApplication",
+      "author": {
+        "@type": "Person",
+        "@id": "https://isaddiq.github.io/#person",
+        "name": "Saddiq Ur Rehman",
+        "url": "https://isaddiq.github.io/"
+      },
+      "sameAs": [
+        "https://github.com/isaddiq/Ifc2Unity"
+      ],
+      "subjectOf": {
+        "@type": "SoftwareSourceCode",
+        "name": "Ifc2Unity",
+        "codeRepository": "https://github.com/isaddiq/Ifc2Unity"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Saddiq Ur Rehman",
+          "item": "https://isaddiq.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": "https://isaddiq.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Ifc2Unity",
+          "item": "https://isaddiq.github.io/tools/ifc2unity/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="site-logo"><span class="logo-name">Saddiq Ur Rehman</span></a>
+        <nav class="page-nav" aria-label="Sections">
+          <a href="/#home">Home</a>
+          <a href="/#publications">Publications</a>
+          <a href="/#projects">Projects</a>
+          <a href="/#tools" class="active">Tools</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container page" id="main">
+      <nav class="page-crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="/tools/">Tools</a> / <span aria-current="page">Ifc2Unity</span>
+      </nav>
+      <h1>Ifc2Unity</h1>
+      <p>A Unity Editor tool that converts IFC files directly into Unity scenes using IfcOpenShell (Python), preserving geometry, materials, metadata, and the full BIM spatial hierarchy.</p>
+      <p class="page-actions">
+        <a class="btn btn-primary" href="https://github.com/isaddiq/Ifc2Unity">View on GitHub</a>
+      </p>
+      <img class="page-image" src="/assets/images/software/ifc2unity-editor-preview.webp" alt="Ifc2Unity preview" />
+      <h2>IFC to Unity Importer</h2>
+      <p>Ifc2Unity is a Unity Editor extension (part of the BIMUniXchange toolkit) that converts IFC building models into fully structured Unity scenes. It uses IfcOpenShell (Python) to parse IFC geometry and export OBJ/MTL/CSV files, which are then loaded by the Unity-side C# pipeline to build a complete Site → Building → Storey → Elements GameObject hierarchy with metadata, materials, and optional mesh colliders.</p>
+      <h2>Import Options</h2>
+      <ul class="page-list">
+        <li>Create IFC Hierarchy: Site → Building → Storey → Elements</li>
+        <li>Assign Metadata: all IFC properties as Unity components</li>
+        <li>Apply Colors: IFC material colors to Unity materials</li>
+        <li>Create Mesh Colliders per imported element</li>
+        <li>Group by Storey and/or IFC Class</li>
+        <li>Optimize Meshes: weld vertices and optimize indices</li>
+      </ul>
+
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-copyright">
+          &copy; Saddiq Ur Rehman <a href="/papers/">All papers</a> <a href="/tools/">All tools</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

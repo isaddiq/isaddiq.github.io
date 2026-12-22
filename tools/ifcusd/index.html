@@ -1,0 +1,134 @@
+<!doctype html>
+<!-- Written by scripts/build-pages.mjs; edit the JSON files in data/ instead -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IfcUSD: IFC ↔ OpenUSD, Without Losing the BIM | Saddiq Ur Rehman</title>
+    <meta name="description" content="A Python package, command-line tool and browser app that converts IFC building models to OpenUSD without losing the BIM (geometry, spatial structure…" />
+    <meta name="author" content="Saddiq Ur Rehman" />
+    <meta name="theme-color" content="#f2f4f6" />
+    <link rel="canonical" href="https://isaddiq.github.io/tools/ifcusd/" />
+    <link rel="icon" href="/assets/images/meta/favicon.ico?v=2" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/meta/apple-touch-icon.png?v=2" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="IfcUSD: IFC ↔ OpenUSD, Without Losing the BIM | Saddiq Ur Rehman" />
+    <meta property="og:description" content="A Python package, command-line tool and browser app that converts IFC building models to OpenUSD without losing the BIM (geometry, spatial structure…" />
+    <meta property="og:url" content="https://isaddiq.github.io/tools/ifcusd/" />
+    <meta property="og:image" content="https://isaddiq.github.io/assets/images/software/ifcusd-round-trip-workflow.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("preferred-theme");
+        if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://isaddiq.github.io/tools/ifcusd/#software",
+      "name": "IfcUSD",
+      "url": "https://isaddiq.github.io/tools/ifcusd/",
+      "description": "A Python package, command-line tool and browser app that converts IFC building models to OpenUSD without losing the BIM (geometry, spatial structure, attributes, properties, quantities, types, materials, classifications and relationships), and writes robot and simulation data recorded in USD back to IFC.",
+      "image": "https://isaddiq.github.io/assets/images/software/ifcusd-round-trip-workflow.webp",
+      "applicationCategory": "DesignApplication",
+      "author": {
+        "@type": "Person",
+        "@id": "https://isaddiq.github.io/#person",
+        "name": "Saddiq Ur Rehman",
+        "url": "https://isaddiq.github.io/"
+      },
+      "sameAs": [
+        "https://github.com/isaddiq/ifcusd",
+        "https://isaddiq.github.io/ifcusd/",
+        "https://hub.xerj.org/contributors/isaddiq"
+      ],
+      "subjectOf": {
+        "@type": "SoftwareSourceCode",
+        "name": "IfcUSD",
+        "codeRepository": "https://github.com/isaddiq/ifcusd"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Saddiq Ur Rehman",
+          "item": "https://isaddiq.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": "https://isaddiq.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "IfcUSD",
+          "item": "https://isaddiq.github.io/tools/ifcusd/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="site-logo"><span class="logo-name">Saddiq Ur Rehman</span></a>
+        <nav class="page-nav" aria-label="Sections">
+          <a href="/#home">Home</a>
+          <a href="/#publications">Publications</a>
+          <a href="/#projects">Projects</a>
+          <a href="/#tools" class="active">Tools</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container page" id="main">
+      <nav class="page-crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="/tools/">Tools</a> / <span aria-current="page">IfcUSD</span>
+      </nav>
+      <h1>IfcUSD</h1>
+      <p>A Python package, command-line tool and browser app that converts IFC building models to OpenUSD without losing the BIM (geometry, spatial structure, attributes, properties, quantities, types, materials, classifications and relationships), and writes robot and simulation data recorded in USD back to IFC.</p>
+      <p class="page-actions">
+        <a class="btn btn-primary" href="https://github.com/isaddiq/ifcusd">View on GitHub</a>
+        <a class="btn" href="https://isaddiq.github.io/ifcusd/">Documentation</a>
+        <a class="btn" href="https://hub.xerj.org/contributors/isaddiq">Indexed on XERJ Hub</a>
+      </p>
+      <img class="page-image" src="/assets/images/software/ifcusd-round-trip-workflow.webp" alt="IfcUSD preview" />
+      <h2>IFC ↔ OpenUSD, Without Losing the BIM</h2>
+      <p>IfcUSD is a Python package and command-line tool for researchers and practitioners who need building models in NVIDIA Omniverse, Isaac Sim, Unity or any OpenUSD pipeline, <em>with</em> their building information. It reads every IFC version through IfcOpenShell, writes OpenUSD through Pixar's <code>usd-core</code>, and proves that nothing was lost: a coverage report accounts for every <code>IfcRoot</code> instance (<code>missing: 0</code>).</p>
+      <p>Geometry, spatial structure, every attribute, property and quantity, types, materials, classifications, groups and relationships are written as typed, documented USD data using a versioned, codeless USD schema (<code>IfcEntityAPI</code>, <code>IfcPropertySetAPI</code>, <code>IfcQuantitySetAPI</code>, …). Output goes to <code>.usd</code>, <code>.usda</code>, <code>.usdc</code> or <code>.usdz</code>, together with <code>report.json</code> and <code>metadata.json</code>.</p>
+      <p>It also works in the other direction. <code>ifcusd to-ifc</code> writes USD back to IFC, either into the original file (only what changed) or as a model rebuilt from USD. Robots, sensors and obstacles become IFC elements, and physics, trajectories, sensor time series and semantic labels become property sets, time series and classifications, declared as property set templates inside the file.</p>
+      <h2>Highlights</h2>
+      <ul class="page-list">
+        <li><strong>Complete:</strong> all attributes, every property kind, quantities with units, types, material sets, classifications, documents, groups, systems, zones and all <code>IfcRel*</code> relationships</li>
+        <li><strong>Typed and reversible:</strong> values keep their IFC types, defined types and units; original names kept in <code>displayName</code></li>
+        <li><strong>Any IFC version:</strong> IFC2X3, IFC4 and IFC4X3 natively, IFC5 (<code>.ifcx</code>) with layer composition, and <code>.ifczip</code></li>
+        <li><strong>Accurate geometry:</strong> local meshes under double-precision transforms, instancing, per-face materials, axes and alignments as curves; verified against IfcOpenShell to 5 × 10⁻⁵ m</li>
+        <li><strong>Reproducible:</strong> byte-identical output for any thread count, with provenance (source SHA-256, versions, options) in every file</li>
+        <li><strong>Target profiles:</strong> NVIDIA Omniverse (OmniPBR, Replicator semantic labels), Unity 6 (Y-up, metadata sidecar plus editor script) and generic OpenUSD</li>
+        <li><strong>Both directions:</strong> <code>ifcusd to-ifc</code> returns robot and simulation results to IFC using only standard IFC mechanisms</li>
+      </ul>
+
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-copyright">
+          &copy; Saddiq Ur Rehman <a href="/papers/">All papers</a> <a href="/tools/">All tools</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<!-- Written by scripts/build-pages.mjs; edit the JSON files in data/ instead -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BIM2Bot Lab: IFC to Robot Route in the Browser | Saddiq Ur Rehman</title>
+    <meta name="description" content="From IFC model to robot route, entirely in the browser. A free construction informatics lab that explores IFC models, turns them into maps a robot can plan…" />
+    <meta name="author" content="Saddiq Ur Rehman" />
+    <meta name="theme-color" content="#f2f4f6" />
+    <link rel="canonical" href="https://isaddiq.github.io/tools/bim2bot-lab/" />
+    <link rel="icon" href="/assets/images/meta/favicon.ico?v=2" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/meta/apple-touch-icon.png?v=2" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="BIM2Bot Lab: IFC to Robot Route in the Browser | Saddiq Ur Rehman" />
+    <meta property="og:description" content="From IFC model to robot route, entirely in the browser. A free construction informatics lab that explores IFC models, turns them into maps a robot can plan…" />
+    <meta property="og:url" content="https://isaddiq.github.io/tools/bim2bot-lab/" />
+    <meta property="og:image" content="https://isaddiq.github.io/assets/images/software/bim2bot-lab-hero.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("preferred-theme");
+        if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://isaddiq.github.io/tools/bim2bot-lab/#software",
+      "name": "BIM2Bot Lab",
+      "url": "https://isaddiq.github.io/tools/bim2bot-lab/",
+      "description": "From IFC model to robot route, entirely in the browser. A free construction informatics lab that explores IFC models, turns them into maps a robot can plan on, compares routes, exports ROS 2 (Nav2) maps, and simulates robot fleets with simulated LiDAR, lifts, door schedules and people moving through the building.",
+      "image": "https://isaddiq.github.io/assets/images/software/bim2bot-lab-hero.webp",
+      "applicationCategory": "DesignApplication",
+      "author": {
+        "@type": "Person",
+        "@id": "https://isaddiq.github.io/#person",
+        "name": "Saddiq Ur Rehman",
+        "url": "https://isaddiq.github.io/"
+      },
+      "sameAs": [
+        "https://isaddiq.github.io/BIM2Bot-Lab/",
+        "https://github.com/isaddiq/BIM2Bot-Lab"
+      ],
+      "subjectOf": {
+        "@type": "SoftwareSourceCode",
+        "name": "BIM2Bot Lab",
+        "codeRepository": "https://github.com/isaddiq/BIM2Bot-Lab"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Saddiq Ur Rehman",
+          "item": "https://isaddiq.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": "https://isaddiq.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "BIM2Bot Lab",
+          "item": "https://isaddiq.github.io/tools/bim2bot-lab/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="site-logo"><span class="logo-name">Saddiq Ur Rehman</span></a>
+        <nav class="page-nav" aria-label="Sections">
+          <a href="/#home">Home</a>
+          <a href="/#publications">Publications</a>
+          <a href="/#projects">Projects</a>
+          <a href="/#tools" class="active">Tools</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container page" id="main">
+      <nav class="page-crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="/tools/">Tools</a> / <span aria-current="page">BIM2Bot Lab</span>
+      </nav>
+      <h1>BIM2Bot Lab</h1>
+      <p>From IFC model to robot route, entirely in the browser. A free construction informatics lab that explores IFC models, turns them into maps a robot can plan on, compares routes, exports ROS 2 (Nav2) maps, and simulates robot fleets with simulated LiDAR, lifts, door schedules and people moving through the building.</p>
+      <p class="page-actions">
+        <a class="btn btn-primary" href="https://isaddiq.github.io/BIM2Bot-Lab/">Open the App</a>
+        <a class="btn" href="https://github.com/isaddiq/BIM2Bot-Lab">View on GitHub</a>
+      </p>
+      <img class="page-image" src="/assets/images/software/bim2bot-lab-hero.webp" alt="BIM2Bot Lab preview" />
+      <h2>IFC to Robot Route in the Browser</h2>
+      <p>BIM2Bot Lab is a free construction informatics lab that runs in the browser. Open an IFC model to explore its geometry and semantics, turn it into maps a robot can plan on, and simulate robot fleets moving through the building. Every navigation result can be traced back to the IFC elements and processing steps that produced it.</p>
+      <p>Nothing is uploaded: IFC2x3, IFC4 and IFC4.3 files are parsed on your device with <strong>web-ifc</strong> (WebAssembly). A <strong>room graph</strong> (S1–S5) links storeys, rooms, doors, stairs, ramps and lifts, while <strong>occupancy grids</strong> (G1–G6) rasterise floors and obstacles, carve doors, apply safety zones, inflate for the robot's size, and run multi-level A* path search. Each map cell and graph edge records the IFC element that produced it.</p>
+      <p>Routes can be compared by distance, time and energy, and exported as <strong>ROS 2 Nav2</strong> maps (PGM + YAML per level) with <code>FollowWaypoints</code> goals. In the simulation, every robot has its own 3D model and a <strong>simulated 2D LiDAR</strong>; doors can close and reopen on a schedule, and batch experiments sweep parameters across seeds.</p>
+      <h2>Key Features</h2>
+      <ul class="page-list">
+        <li><strong>Explore:</strong> 3D and 2D IFC viewer with model browser, IFC schema browser, inspector, search, and model checks</li>
+        <li><strong>Navigate:</strong> occupancy grids and a room graph derived from IFC, with multi-level A* routes</li>
+        <li>Configurable robot profiles: width, height, clearance, and stair or lift use</li>
+        <li>What-if analysis with user-placed obstacles, blocked doors, lifts added to stair cores, and no-go or slow safety zones</li>
+        <li>Cell-level traceability: see which IFC element and pipeline step made a cell free, blocked, or too narrow</li>
+        <li>Route comparison by distance, estimated time and energy (fewest level changes, no lifts, no stairs)</li>
+        <li><strong>ROS 2 export:</strong> Nav2 <code>map_server</code> maps (PGM + YAML) per level, plus route waypoints and <code>FollowWaypoints</code> goals</li>
+        <li><strong>Simulate:</strong> deterministic, seeded fleets with lift scheduling, congestion handling, door schedules with re-planning, and human–robot interaction</li>
+        <li>3D robot models per profile (wheeled, compact, quadruped, hospital cart), each with a simulated 2D LiDAR exported as LaserScan JSON</li>
+        <li>Results with makespan, throughput, congestion heatmaps, lift waits, batch experiments across seeds, and JSON/CSV export</li>
+        <li>Privacy by design: files stay on your device, hosted as a static site on GitHub Pages</li>
+      </ul>
+
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-copyright">
+          &copy; Saddiq Ur Rehman <a href="/papers/">All papers</a> <a href="/tools/">All tools</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
