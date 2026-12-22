@@ -2346,6 +2346,16 @@ a.pub-badge.cited-by:hover {
   font-size: 2.5rem;
 }
 
+/* Keep the <img> sized by the frame, not by its <picture> wrapper */
+.project-picture {
+  display: contents;
+}
+
+/* Otherwise <source> would take a grid row above the image */
+.project-picture source {
+  display: none;
+}
+
 .project-card-image {
   display: block;
   width: 100%;

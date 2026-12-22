@@ -2113,6 +2113,16 @@ function renderExperienceRole(exp, sharedDepartment) {
 // ==========================================================================
 
 /**
+ * Wrap a project's <img> so browsers load the much smaller animated AVIF
+ * ("image_avif") when there is one, and fall back to the original "image".
+ */
+function projectPicture(project, img) {
+    return project.image_avif
+        ? `<picture class="project-picture"><source srcset="${project.image_avif}" type="image/avif">${img}</picture>`
+        : img;
+}
+
+/**
  * Load projects content dynamically
  */
 function loadProjectsContent() {
@@ -2148,10 +2158,10 @@ function loadProjectsContent() {
         return `
         <article class="project-card" data-project-id="${project.id}" role="button" tabindex="0">
             <div class="project-image">
-                ${project.image ? `
+                ${project.image ? projectPicture(project, `
                     <img src="${project.image}" alt="${escapeHtml(project.title)}" class="project-card-image" loading="lazy"
                          onerror="this.outerHTML='&lt;i class=\\'${project.icon || 'fas fa-project-diagram'}\\'&gt;&lt;/i&gt;'" />
-                ` : `
+                `) : `
                     <i class="${project.icon || 'fas fa-project-diagram'}"></i>
                 `}
             </div>
@@ -2247,8 +2257,10 @@ function openProjectModal(projectId) {
         <h2 class="modal-title">${project.title}</h2>
         ${project.image ? `
             <div class="project-modal-image-frame">
-                <img src="${project.image}" alt="${project.title}" class="project-modal-image"
-                     onerror="this.closest('.project-modal-image-frame').style.display='none'" />
+                ${projectPicture(project, `
+                    <img src="${project.image}" alt="${project.title}" class="project-modal-image"
+                         onerror="this.closest('.project-modal-image-frame').style.display='none'" />
+                `)}
             </div>
         ` : ''}
         <dl class="modal-facts">
