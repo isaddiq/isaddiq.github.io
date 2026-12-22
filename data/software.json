@@ -145,6 +145,241 @@
       ]
     },
     {
+      "id": "bim2sim",
+      "navLabel": "BIM2SIM",
+      "navIcon": "fas fa-hard-hat",
+      "title": "BIM2SIM",
+      "logo": {
+        "light": "assets/logos/software/bim2sim-wordmark-light.svg",
+        "dark": "assets/logos/software/bim2sim-wordmark-dark.svg",
+        "alt": "BIM2SIM: From IFC model to 4D simulation"
+      },
+      "description": "From IFC model to 4D simulation, entirely in the browser. BIM2SIM turns an IFC model into a construction schedule you can edit, plays it in 3D with cost and site surroundings, and exports the video, Gantt chart, report or a copy of the IFC file with the schedule inside.",
+      "previewImage": "assets/images/software/bim2sim-simulation.webp",
+      "badges": [
+        {
+          "label": "Web App",
+          "variant": "impact-factor"
+        },
+        {
+          "label": "4D / 5D BIM",
+          "variant": "impact-factor"
+        },
+        {
+          "label": "Construction Scheduling",
+          "variant": "impact-factor"
+        },
+        {
+          "label": "IFC 2x3 · 4 · 4.3",
+          "variant": "corresponding"
+        },
+        {
+          "label": "web-ifc (WASM)",
+          "variant": "corresponding"
+        },
+        {
+          "label": "React",
+          "variant": "corresponding"
+        },
+        {
+          "label": "Three.js",
+          "variant": "corresponding"
+        },
+        {
+          "label": "Runs in Browser",
+          "variant": "editor-choice"
+        },
+        {
+          "label": "MIT License",
+          "variant": "editor-choice"
+        }
+      ],
+      "actions": [
+        {
+          "label": "Try it Now",
+          "icon": "fas fa-external-link-alt",
+          "href": "https://isaddiq.github.io/BIM2SIM/"
+        },
+        {
+          "label": "View on GitHub",
+          "icon": "fab fa-github",
+          "href": "https://github.com/isaddiq/BIM2SIM"
+        }
+      ],
+      "sections": [
+        {
+          "type": "info",
+          "title": "From IFC Model to 4D Simulation",
+          "paragraphs": [
+            "Open an IFC file and press <strong>Auto-generate 4D</strong>. BIM2SIM groups the building elements into activities, links them, calculates durations and dates, and plays the result on the 3D model. Any of it can be edited by hand, then exported as a video, a Gantt chart, a report or a copy of the IFC file with the schedule inside.",
+            "No AI is involved: the same model and settings always produce the same schedule, and every value shows where it came from (the IFC file, IFC geometry, a count, a named rule, an example default or your own entry). Automatic links stay marked until you review them.",
+            "<strong>Private by design:</strong> it is a static website with no server or account. The IFC file is read on your device and never uploaded. BIM2SIM is derived from <strong>BIM2REUSE</strong>, keeping its IFC loader, viewer, floor plans and quantities.",
+            "It is a planning aid, not a plan: schedules and costs do not replace the judgement of a planner, structural engineer or cost consultant, and the built-in rates are only examples."
+          ]
+        },
+        {
+          "type": "features",
+          "title": "Key Features",
+          "items": [
+            {
+              "icon": "fas fa-cube",
+              "html": "<strong>IFC viewer:</strong> IFC2x3, IFC4 and IFC4.3 building models in 3D and as floor plans, with model tree, search, section box, measuring, issues and saved views"
+            },
+            {
+              "icon": "fas fa-magic",
+              "html": "<strong>Automatic schedule:</strong> activities grouped by storey, trade and IFC class, linked by four rules, with durations from quantities, production rates and crews"
+            },
+            {
+              "icon": "fas fa-stream",
+              "html": "<strong>Gantt chart:</strong> drag bars, edit durations and links, set the calendar, enter actual dates and see the critical path, with undo and redo"
+            },
+            {
+              "icon": "fas fa-coins",
+              "html": "<strong>Cost (5D):</strong> indicative estimates from quantity × unit rate, adjusted for country, price year and currency"
+            },
+            {
+              "icon": "fas fa-map-marked-alt",
+              "html": "<strong>Site and surroundings:</strong> fence, tower crane, scaffolding and storage, with the building placed at a real address among OpenStreetMap streets and buildings"
+            },
+            {
+              "icon": "fas fa-video",
+              "html": "<strong>Exports:</strong> MP4 or WebM video up to 4K, Gantt chart (PNG, SVG, PDF), IFC with schedule, JSON, CSV, Microsoft Project XML, Graphviz DOT and a printable report"
+            }
+          ]
+        },
+        {
+          "type": "featureGrid",
+          "cards": [
+            {
+              "icon": "fas fa-ruler-combined",
+              "title": "Model & Quantities",
+              "subtitle": "IFC viewer and quantity take-off",
+              "duration": "Each value shows whether it comes from the file or the geometry",
+              "capabilities": [
+                {
+                  "icon": "fas fa-cube",
+                  "label": "3D view and floor plans"
+                },
+                {
+                  "icon": "fas fa-sitemap",
+                  "label": "Model tree and search"
+                },
+                {
+                  "icon": "fas fa-ruler",
+                  "label": "Volume, area, length and count"
+                },
+                {
+                  "icon": "fas fa-search-location",
+                  "label": "Origin of every value"
+                }
+              ]
+            },
+            {
+              "icon": "fas fa-project-diagram",
+              "title": "Schedule",
+              "subtitle": "Activities, sequencing and Gantt",
+              "duration": "Critical path method with crew levelling",
+              "capabilities": [
+                {
+                  "icon": "fas fa-tasks",
+                  "label": "Trades, rates and crews"
+                },
+                {
+                  "icon": "fas fa-link",
+                  "label": "Reviewable links"
+                },
+                {
+                  "icon": "fas fa-calendar-alt",
+                  "label": "Working calendar"
+                },
+                {
+                  "icon": "fas fa-file-import",
+                  "label": "CSV and MS Project import"
+                }
+              ]
+            },
+            {
+              "icon": "fas fa-play-circle",
+              "title": "Simulate & Export",
+              "subtitle": "4D playback with cost",
+              "duration": "Video is encoded on your device",
+              "capabilities": [
+                {
+                  "icon": "fas fa-chart-line",
+                  "label": "Progress S-curve and cost"
+                },
+                {
+                  "icon": "fas fa-hard-hat",
+                  "label": "Construction site and crane"
+                },
+                {
+                  "icon": "fas fa-film",
+                  "label": "MP4 or WebM video"
+                },
+                {
+                  "icon": "fas fa-file-export",
+                  "label": "IFC with schedule"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "title": "Run Locally",
+          "paragraphs": [
+            "Use the <a href=\"https://isaddiq.github.io/BIM2SIM/\" target=\"_blank\" rel=\"noopener\">live app</a>, or serve your own copy. It must be served over HTTP, since <code>file://</code> URLs block WebAssembly:"
+          ],
+          "code": "git clone https://github.com/isaddiq/BIM2SIM.git\ncd BIM2SIM\nnpx serve ."
+        },
+        {
+          "type": "media",
+          "title": "4D Simulation Video",
+          "media": "image",
+          "autoWrap": true,
+          "src": "assets/images/software/bim2sim-simulation.gif",
+          "alt": "A four-storey building going up on a city square with a tower crane and scaffolding, above its Gantt chart and progress curve",
+          "imageClass": "media-image-contain"
+        },
+        {
+          "type": "media",
+          "title": "4D Simulation",
+          "media": "image",
+          "autoWrap": true,
+          "src": "assets/images/software/bim2sim-simulation.webp",
+          "alt": "4D simulation with running activities, S-curve and cost per month",
+          "imageClass": "media-image-contain"
+        },
+        {
+          "type": "media",
+          "title": "Gantt Chart",
+          "media": "image",
+          "autoWrap": true,
+          "src": "assets/images/software/bim2sim-gantt.webp",
+          "alt": "Gantt chart below the 3D model, both coloured by trade",
+          "imageClass": "media-image-contain"
+        },
+        {
+          "type": "media",
+          "title": "Sequencing",
+          "media": "image",
+          "autoWrap": true,
+          "src": "assets/images/software/bim2sim-sequencing.webp",
+          "alt": "Sequencing rules, critical path and the list of links to review",
+          "imageClass": "media-image-contain"
+        },
+        {
+          "type": "media",
+          "title": "Real Surroundings",
+          "media": "image",
+          "autoWrap": true,
+          "src": "assets/images/software/bim2sim-address.webp",
+          "alt": "Map with the outline of the building placed on a square",
+          "imageClass": "media-image-contain"
+        }
+      ]
+    },
+    {
       "id": "bim2ar",
       "navLabel": "BIM2AR",
       "navIcon": "fas fa-street-view",
