@@ -16,14 +16,16 @@ export function random(seed = 1) {
 export const whole = x => Math.round(x).toLocaleString('en-US');
 
 /**
- * The caption that names the beat being played, at the foot of the stage.
+ * The caption that says what the beat being played shows, at the foot of the
+ * stage; the names of the beats go to the buttons under it.
  * beats: [[from, to, text], ...], in seconds of the loop. Returns t => void.
  */
 export function captions(k, beats) {
     const tag = k.label('', '', 'caption');
+    k.beats(beats);
     return t => {
         const beat = beats.find(([from, to]) => t >= from && t < to);
-        if (beat) tag.set(beat[2]);
+        if (beat) tag.set(beat[2].slice(beat[2].indexOf(' · ') + 3).replace(/^./, c => c.toUpperCase()));
         tag.show(beat ? pulse(t, beat[0], beat[1], 0.25) : 0);
     };
 }
@@ -180,8 +182,8 @@ export function stride(figure, path, s, y = 0, walking = 1) {
 
 const shaderTint = new THREE.Color();
 
-/** A colour as a shader that writes straight to the canvas needs it: in sRGB. */
+/** A theme's colour, for a shader of a scene's own. */
 export function shaderColor(k, spec, target) {
-    k.color(spec, shaderTint).convertLinearToSRGB();
+    k.color(spec, shaderTint);
     return target.set(shaderTint.r, shaderTint.g, shaderTint.b);
 }

@@ -418,6 +418,14 @@ function build(k) {
 export const robotics = {
     duration: 26.8,
     poster: 9.9,
+    views: [
+        [0, { at: [0, 1.9, 0.2], zoom: 1.35 }],
+        [1, { at: [-0.7, 1.7, 1.2], zoom: 1.75, yaw: -14 }],
+        [6.4, { at: [-0.3, 2.2, 0], zoom: 1.35, yaw: 6 }],
+        [12, { at: [-1.1, 1.8, 0.8], zoom: 1.9, yaw: 14 }],
+        [18.5, { at: [0.6, 1.7, 0.6], zoom: 1.45, yaw: -4 }],
+        [25.6, { at: [0, 1.9, 0.2], zoom: 1.35 }]
+    ],
     scale: 1.05,
     alt: 'A six-axis robot arm builds a block wall from its model. The wall in the model splits into numbered courses, the sequence the robot is given; the arm\'s reach appears as a dome and its path from the pallet is drawn, bent round a scaffold tower the straight line would have hit; each block is laid, swept by a laser line and coloured by its offset from the model; then a worker walks into the cell and the floor zone turns amber as the arm slows and red as it stops, until they leave.',
     build

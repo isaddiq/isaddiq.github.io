@@ -4,26 +4,37 @@
  * One WebGL renderer draws one small simulation at a time, beside the list of
  * research interests. The canvas is transparent, so the page shows through:
  * the only ground is a grid that fades out towards its edges, and a plane
- * that catches shadows. Every simulation shares the same isometric camera,
- * lights, grid and materials (the kit below); the simulations themselves are
- * in scenes/, listed by research-scenes.js.
+ * that catches shadows. Every simulation shares the same camera, lights, grid
+ * and materials (the kit below); the simulations themselves are in scenes/,
+ * listed by research-scenes.js. What the picture is finished with is in
+ * research-post.js, and the sky, the rooms behind the windows and the trees
+ * are in research-look.js.
  *
  * - A scene is built when its interest is selected and disposed of when the
- *   next one replaces it; the outgoing frame is cross-faded from a snapshot.
+ *   next one replaces it; the outgoing frame is cross-faded from a snapshot,
+ *   and the new scene is revealed from the ground up behind a scan line.
  * - Daylight in the light theme, moonlight and lit windows in the dark one.
+ * - The camera moves in on what each beat of a scene is about (def.views).
  * - Dragging with the left mouse button (or sideways with a finger) turns the
  *   stage like a turntable and tilts the view; a double click puts it back.
+ * - Under the stage: a pause button, and a button for each beat.
+ * - If frames take too long the picture is simplified, a step at a time.
  * - The loop stops when the stage is off screen or the tab is hidden, and
  *   under prefers-reduced-motion a single still frame is drawn instead.
  */
 import * as THREE from '../vendor/three.module.min.js';
 import { SCENES } from './research-scenes.js';
+import { createPost } from './research-post.js';
+import { patch, insert, skyEnvironment, windowPatch, foliagePatch, crownGeometry } from './research-look.js';
 
 const ISO_AZIMUTH = Math.PI / 4;
 const ISO_ELEVATION = Math.atan(Math.SQRT1_2);   // true isometric, 35.26 degrees
 const VIEW = 9.4;                                // half the height in view, metres
-const TARGET = new THREE.Vector3(0, 4.3, 0);
-const CAMERA_DISTANCE = 60;
+const HOME_AT = [0, 4.3, 0];                     // the middle of the picture, unless a scene says otherwise
+const CAMERA_DISTANCE = 46;                      // a long lens: about 23 degrees from top to bottom
+const REVEAL = 1.5;                              // a new scene is scanned up from the ground, s
+const CAMERA_PACE = 2.4;                         // how fast the camera settles on a view, 1/s
+const DRIFT = 0.07;                              // how far the camera sways while nobody turns it, radians
 const FADE = 450;                                // cross-fade between scenes, ms
 const HOVER_DELAY = 110;                         // dwell before a hovered interest loads, ms
 const ORBIT_TURN = Math.PI;                      // a drag across the stage turns it this far
@@ -32,12 +43,27 @@ const ELEVATION_MIN = 0.4, ELEVATION_MAX = 1.05; // limits of the tilt, radians
 const SUN_AT = [-9, 20, 16], FILL_AT = [14, 6, 3];
 
 const LIGHT = {
-    day: { sky: '#ffffff', ground: '#d6d0c4', hemi: 1.25, sun: '#fff1dc', sunI: 2.3, fill: '#dbe6ff', fillI: 0.55, shadow: 0.2, grid: 0.9 },
-    night: { sky: '#8aa2de', ground: '#18223c', hemi: 0.85, sun: '#a9c1ff', sunI: 0.9, fill: '#5f78b8', fillI: 0.3, shadow: 0.42, grid: 0.9 }
+    day: {
+        sky: '#ffffff', ground: '#d6d0c4', hemi: 0.75, sun: '#ffeccf', sunI: 2.65, fill: '#dbe6ff', fillI: 0.4, shadow: 0.24, grid: 0.9,
+        around: 0.55, glow: 0.16, threshold: 1.6, occlusion: 0.95, contact: 0.3, exposure: 1
+    },
+    night: {
+        sky: '#93a6d6', ground: '#4a3a30', hemi: 0.36, sun: '#b9ccff', sunI: 0.85, fill: '#ffb27a', fillI: 0.34, shadow: 0.5, grid: 0.9,
+        around: 1, glow: 0.8, threshold: 0.62, occlusion: 1.25, contact: 0.6, exposure: 1.12
+    }
 };
 
+// What the picture gives up when frames take too long, a step at a time
+const QUALITY = [
+    { ratio: 2, occlusion: true, samples: 4 },
+    { ratio: 1.25, occlusion: true, samples: 4 },
+    { ratio: 1, occlusion: false, samples: 2 }
+];
+const SLOW_FRAME = 30;                           // average that calls for a step down, ms
+
 // The shared materials. c: colour, or [day, night]; e / ei: emissive colour
-// and intensity, as [day, night]; r: roughness; m: metalness.
+// and intensity, as [day, night]; r: roughness; m: metalness; room: a room is
+// seen behind it; leaves: a crown of leaves, which moves in the wind.
 const LIBRARY = {
     wall: { c: '#f4f1ea', r: 0.9 },
     wallAlt: { c: '#e2e6eb', r: 0.85 },
@@ -54,14 +80,16 @@ const LIBRARY = {
     steel: { c: '#8c96a3', r: 0.55, m: 0.25 },
     dark: { c: '#2f3946', r: 0.6 },
     rubber: { c: '#1f242c', r: 0.9 },
-    glass: { c: ['#86b9db', '#1c2b4b'], r: 0.12, m: 0.1 },
-    glassLit: { c: ['#86b9db', '#ffdf9c'], e: ['#000000', '#ffb74d'], ei: [0, 1], r: 0.12, m: 0.1 },
+    glass: { c: ['#86c0ea', '#1c2b4b'], r: 0.08, m: 0.5, room: true },
+    glassLit: { c: ['#86c0ea', '#8a7350'], e: ['#000000', '#ffb866'], ei: [0, 1], r: 0.08, m: 0.5, room: true },
     timber: { c: '#c89f72', r: 0.8 },
     yellow: { c: '#f0b429', r: 0.6 },
     white: { c: '#ffffff', r: 0.6 },
     sand: { c: '#d9c79c', r: 1 },
     leaf: { c: '#6aa84f', r: 0.95 },
     leafDark: { c: '#3f7f3c', r: 0.95 },
+    foliage: { c: ['#78b356', '#5f9450'], r: 0.9, leaves: true },
+    foliageDark: { c: ['#4d8f45', '#3d7540'], r: 0.9, leaves: true },
     trunk: { c: '#7b5638', r: 0.95 },
     solar: { c: '#1d3a63', r: 0.3, m: 0.3 },
     accent: { c: 'accent', r: 0.6 },
@@ -112,7 +140,7 @@ export function createResearchViewer(stage, topics) {
     canvas.className = 'model-canvas';
     let renderer;
     try {
-        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
     } catch (err) {
         return null;
     }
@@ -121,8 +149,13 @@ export function createResearchViewer(stage, topics) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = true;
+    renderer.debug.checkShaderErrors = false;        // asking for them holds up the page
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.localClippingEnabled = true;
+    // Whatever is above this plane has not been revealed yet
+    const reveal = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1000);
+    renderer.clippingPlanes = [reveal];
+    const post = createPost(renderer);
 
     // The outgoing scene's last frame, faded out over the incoming one
     const snapshot = document.createElement('canvas');
@@ -131,7 +164,7 @@ export function createResearchViewer(stage, topics) {
     stage.append(canvas, snapshot);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-VIEW, VIEW, VIEW, -VIEW, 1, 160);
+    const camera = new THREE.PerspectiveCamera(23, 1, 12, 130);
 
     const hemi = new THREE.HemisphereLight();
     const sun = new THREE.DirectionalLight();
@@ -156,6 +189,17 @@ export function createResearchViewer(stage, topics) {
         dome: shared(new THREE.SphereGeometry(1, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2)),
         capsule: shared(new THREE.CapsuleGeometry(0.2, 0.75, 4, 12).translate(0, 0.575, 0))
     };
+    // Panes of glass: the same box, with a number that furnishes the room behind it
+    const PANES = Array.from({ length: 9 }, (_, n) => {
+        const pane = GEO.box.clone();
+        pane.userData = { shared: true, box: true };
+        pane.setAttribute('aSeed', new THREE.BufferAttribute(new Float32Array(24).fill((n + 1) / 10), 1));
+        return pane;
+    });
+    GEO.box.userData.box = true;
+    // A tree's leaves (about 3.4 m tall, on its trunk), and a round bush of radius 1
+    GEO.crown = shared(crownGeometry([[0, 2.1, 0, 1.0], [0.55, 1.75, 0.3, 0.74], [-0.5, 1.7, -0.25, 0.78], [0.1, 2.75, -0.1, 0.68]], 300, 0.13));
+    GEO.bush = shared(crownGeometry([[0, 0, 0, 1]], 170, 0.2));
     GEO.edges = shared(new THREE.EdgesGeometry(GEO.box));
     GEO.wire = shared(new THREE.WireframeGeometry(GEO.box));
 
@@ -164,7 +208,8 @@ export function createResearchViewer(stage, topics) {
     const g2d = glowCanvas.getContext('2d');
     const gradient = g2d.createRadialGradient(32, 32, 0, 32, 32, 32);
     gradient.addColorStop(0, 'rgba(255,255,255,1)');
-    gradient.addColorStop(0.35, 'rgba(255,255,255,0.45)');
+    gradient.addColorStop(0.18, 'rgba(255,255,255,0.42)');
+    gradient.addColorStop(0.45, 'rgba(255,255,255,0.1)');
     gradient.addColorStop(1, 'rgba(255,255,255,0)');
     g2d.fillStyle = gradient;
     g2d.fillRect(0, 0, 64, 64);
@@ -179,7 +224,10 @@ export function createResearchViewer(stage, topics) {
             uColor: { value: new THREE.Vector3(0.8, 0.8, 0.8) },
             uOpacity: { value: 1 },
             uCell: { value: 1.5 },
-            uWidth: { value: 1 }
+            uWidth: { value: 1 },
+            uAccent: { value: new THREE.Color() },
+            uRipple: { value: 0 },
+            uRippleAlpha: { value: 0 }
         },
         vertexShader: `
             varying vec2 vGround;
@@ -193,16 +241,21 @@ export function createResearchViewer(stage, topics) {
             uniform float uOpacity;
             uniform float uCell;
             uniform float uWidth;
+            uniform vec3 uAccent;
+            uniform float uRipple;
+            uniform float uRippleAlpha;
             varying vec2 vGround;
             void main() {
                 vec2 cell = vGround / uCell;
                 vec2 nearest = abs(fract(cell - 0.5) - 0.5) / (fwidth(cell) * uWidth);
                 float line = 1.0 - smoothstep(0.35, 1.15, min(nearest.x, nearest.y));
-                float fade = 1.0 - smoothstep(4.5, 9.2, length(vGround));
-                gl_FragColor = vec4(uColor, line * fade * fade * uOpacity);
+                float far = length(vGround), fade = 1.0 - smoothstep(4.5, 9.8, far);
+                // A ripple of the interest's colour runs out along the lines when a beat begins
+                float ripple = uRippleAlpha * exp(-pow((far - uRipple) * 0.9, 2.0));
+                gl_FragColor = vec4(mix(uColor, uAccent, min(ripple, 1.0)), line * fade * (fade * uOpacity + ripple));
             }`
     });
-    const gridMesh = new THREE.Mesh(new THREE.PlaneGeometry(24, 24).rotateX(-Math.PI / 2), gridMaterial);
+    const gridMesh = new THREE.Mesh(new THREE.PlaneGeometry(26, 26).rotateX(-Math.PI / 2), gridMaterial);
     gridMesh.renderOrder = -2;
 
     const shadowMaterial = new THREE.ShadowMaterial({ opacity: 0.2 });
@@ -212,9 +265,9 @@ export function createResearchViewer(stage, topics) {
             .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xz;');
         shader.fragmentShader = shader.fragmentShader
             .replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
-            .replace('#include <tonemapping_fragment>', 'gl_FragColor.a *= 1.0 - smoothstep(6.5, 9.5, length(vGround));\n#include <tonemapping_fragment>');
+            .replace('#include <tonemapping_fragment>', 'gl_FragColor.a *= 1.0 - smoothstep(6.5, 10.0, length(vGround));\n#include <tonemapping_fragment>');
     };
-    const shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(24, 24).rotateX(-Math.PI / 2), shadowMaterial);
+    const shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(26, 26).rotateX(-Math.PI / 2), shadowMaterial);
     shadowMesh.position.y = 0.004;
     shadowMesh.receiveShadow = true;
     shadowMesh.renderOrder = -1;
@@ -252,6 +305,20 @@ export function createResearchViewer(stage, topics) {
         if (theme.glow) material.blending = night ? THREE.AdditiveBlending : THREE.NormalBlending;
     }
 
+    const wind = { value: 0 };
+    const sway = foliagePatch(wind);
+    /** What a theme asks of a material besides its colours. */
+    function dress(material) {
+        const theme = material.userData.theme;
+        if (theme.room) patch(material, 'room', windowPatch);
+        if (theme.leaves) {
+            material.vertexColors = true;
+            material.side = THREE.DoubleSide;
+            patch(material, 'leaves', sway);
+        }
+        return material;
+    }
+
     const library = {};
     function libraryMaterial(name) {
         if (!library[name]) {
@@ -259,11 +326,12 @@ export function createResearchViewer(stage, topics) {
             if (!def) throw new Error(`Unknown material: ${name}`);
             library[name] = new THREE.MeshStandardMaterial({ roughness: def.r ?? 0.8, metalness: def.m ?? 0 });
             library[name].userData.theme = def;
-            paint(library[name]);
+            paint(dress(library[name]));
         }
         return library[name];
     }
 
+    const skies = {};
     function applyTheme() {
         readTheme();
         const light = night ? LIGHT.night : LIGHT.day;
@@ -275,8 +343,12 @@ export function createResearchViewer(stage, topics) {
         fill.color.set(light.fill);
         fill.intensity = light.fillI;
         shadowMaterial.opacity = light.shadow;
-        // The grid is drawn in the token's own (sRGB) colour, unlit
-        tmpColor.set(vars.grid).convertLinearToSRGB();
+        const sky = night ? 'night' : 'day';
+        if (!skies[sky]) skies[sky] = skyEnvironment(renderer, night);
+        scene.environment = skies[sky].texture;
+        scene.environmentIntensity = light.around;
+        Object.assign(post.look, { glow: light.glow, threshold: light.threshold, open: light.occlusion, ground: light.contact, exposure: light.exposure });
+        tmpColor.set(vars.grid);
         gridMaterial.uniforms.uColor.value.set(tmpColor.r, tmpColor.g, tmpColor.b);
         gridMaterial.uniforms.uOpacity.value = light.grid;
         Object.values(library).forEach(paint);
@@ -294,15 +366,12 @@ export function createResearchViewer(stage, topics) {
     function fadeAtEdge(material) {
         material.transparent = true;
         material.userData.edge = true;
-        material.onBeforeCompile = shader => {
-            shader.vertexShader = shader.vertexShader
-                .replace('#include <common>', '#include <common>\nvarying vec2 vStage;')
-                .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStage = (modelMatrix * vec4(transformed, 1.0)).xz;');
-            shader.fragmentShader = shader.fragmentShader
-                .replace('#include <common>', '#include <common>\nvarying vec2 vStage;')
-                .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a *= 1.0 - smoothstep(7.8, 9.4, length(vStage));\nif (gl_FragColor.a < 0.004) discard;');
-        };
-        return material;
+        return patch(material, 'edge', shader => {
+            insert(shader, 'vertexShader', 'common', 'varying vec2 vStage;');
+            insert(shader, 'vertexShader', 'begin_vertex', 'vStage = (modelMatrix * vec4(transformed, 1.0)).xz;');
+            insert(shader, 'fragmentShader', 'common', 'varying vec2 vStage;');
+            insert(shader, 'fragmentShader', 'opaque_fragment', 'gl_FragColor.a *= 1.0 - smoothstep(7.8, 9.4, length(vStage));\nif (gl_FragColor.a < 0.004) discard;');
+        });
     }
 
     // ---- The kit a scene is built with -------------------------------------
@@ -311,7 +380,7 @@ export function createResearchViewer(stage, topics) {
         const own = resource => (state.owned.push(resource), resource);
         const themed = (material, theme) => {
             material.userData.theme = theme;
-            paint(material);
+            paint(dress(material));
             state.themed.push(material);
             return own(material);
         };
@@ -350,6 +419,10 @@ export function createResearchViewer(stage, topics) {
             edge: name => edgeMaterials[name] || (edgeMaterials[name] = fadeAtEdge(mat(name, {}))),
             /** The same fade, for a material of the scene's own. */
             fade: fadeAtEdge,
+            /** Add a change to a material's shader: patch(material, key, change). */
+            patch,
+            /** Name the beats of the scene, [[from, to, 'Name · what it shows'], ...]: they become the buttons under the stage. */
+            beats(list) { state.beats = list; },
             /** A material of the scene's own: spec is its colour, theme extras as in LIBRARY. */
             standard: (spec, props = {}, theme = {}) => themed(new THREE.MeshStandardMaterial({ roughness: 0.8, ...props }), { c: spec, ...theme }),
             /** Unlit, for overlays: paths, pulses, holograms. glow: additive at night. */
@@ -359,6 +432,7 @@ export function createResearchViewer(stage, topics) {
             /** Box standing on (x, y, z): y is its base. */
             box(parent, material, w, h, d, x = 0, y = 0, z = 0) {
                 const m = mesh(parent, GEO.box, material, x, y, z);
+                if (m.material.userData.theme && m.material.userData.theme.room) m.geometry = PANES[state.panes++ % PANES.length];
                 m.scale.set(w, h, d);
                 return m;
             },
@@ -418,7 +492,7 @@ export function createResearchViewer(stage, topics) {
                 el.append(head, body);
                 state.layer.appendChild(el);
                 const label = {
-                    el, position: new THREE.Vector3(), alpha: -1, title: null, text: null, x: NaN, y: NaN, half: 0, shift: 0,
+                    el, position: new THREE.Vector3(), alpha: -1, title: null, text: null, x: NaN, y: NaN, half: 0, tall: 0, shift: 0,
                     set(newTitle, newText = '') {
                         if (newTitle !== label.title) {
                             // Width is measured again only when the text changes length
@@ -450,6 +524,7 @@ export function createResearchViewer(stage, topics) {
                         return label;
                     }
                 };
+                label.leader = !kind;
                 state.labels.push(label);
                 return label.set(title, text).show(0);
             }
@@ -463,6 +538,8 @@ export function createResearchViewer(stage, topics) {
     let frozen = null;       // scene time held by seek()
     let fadeStarted = -Infinity;
     let pending = 0;
+    let revealed = 1;        // how much of the current scene has been scanned in, 0 to 1
+    let rippleAt = -10;      // when the last ripple set out
 
     function disposeScene(state) {
         scene.remove(state.root);
@@ -481,7 +558,7 @@ export function createResearchViewer(stage, topics) {
         const fade = reduced.matches ? 0 : FADE;
 
         if (current) {
-            if (fade && width) {
+            if (fade && width && current.ready) {
                 // Keep what is on screen: the current frame, plus what is
                 // left of an earlier snapshot if a fade is still running
                 const k = clamp01((performance.now() - fadeStarted) / FADE);
@@ -510,7 +587,7 @@ export function createResearchViewer(stage, topics) {
         stage.appendChild(layer);
         const state = {
             index, def, layer, root: new THREE.Group(), start: clock,
-            labels: [], owned: [], themed: [], themeListeners: [], update: null
+            labels: [], owned: [], themed: [], themeListeners: [], beats: [], beat: -1, panes: 0, held: null, update: null
         };
         current = state;
         // Each simulation opens in the view it is composed for
@@ -520,9 +597,34 @@ export function createResearchViewer(stage, topics) {
         Object.values(library).forEach(paint);
         state.update = def.build(createKit(state));
         scene.add(state.root);
+        listBeats(state);
+        // The camera comes in from a little way off and to one side
+        shot.jump(viewAt(state, 0));
+        if (!reduced.matches && frozen === null) shot.offset(-0.26, 0.9);
+        revealed = frozen === null && !reduced.matches ? 0 : 1;
         stage.setAttribute('aria-label', `3D simulation. ${def.alt}`);
 
+        // The outgoing frame stays up while the new scene's shaders compile,
+        // which most browsers do without holding up the page
         canvas.style.transition = snapshot.style.transition = 'none';
+        canvas.style.opacity = '0';
+        snapshot.style.opacity = '1';
+        state.root.scale.setScalar(def.scale || 1);
+        state.root.updateMatrixWorld(true);
+        state.update(0);
+        const begin = () => {
+            if (current === state && !state.ready) present(state);
+        };
+        state.present = begin;
+        if (frozen !== null) begin();
+        else post.compile(scene, camera).then(begin, begin);
+    }
+
+    /** Show a scene that has been built. */
+    function present(state) {
+        const fade = reduced.matches ? 0 : FADE;
+        state.ready = true;
+        state.start = rippleAt = clock;
         canvas.style.opacity = fade ? '0' : '1';
         snapshot.style.opacity = fade ? '1' : '0';
         draw();
@@ -554,25 +656,69 @@ export function createResearchViewer(stage, topics) {
     const orbit = { yaw: 0, pitch: 0, toYaw: 0, toPitch: 0, drag: null };
     const turned = (from, cos, sin, target) => target.set(from[0] * cos + from[2] * sin, from[1], -from[0] * sin + from[2] * cos);
 
+    /**
+     * The view a scene is seen in at a moment of its loop: the last entry of
+     * def.views, [[from, { at, zoom, yaw, pitch }], ...], that has begun. at
+     * is the point of the stage in the middle of the picture; yaw and pitch
+     * are in degrees from the isometric view. A scene that somebody has
+     * turned is shown whole, in its first view.
+     */
+    function viewAt(state, t) {
+        const views = state.def.views || [[0, {}]];
+        let view = views[0][1];
+        const turnedByHand = Math.abs(orbit.toYaw) + Math.abs(orbit.toPitch) > 0.03;
+        if (!turnedByHand) views.forEach(([from, v]) => { if (t >= from) view = v; });
+        const [x, y, z] = view.at || HOME_AT, rad = Math.PI / 180;
+        return [x, y, z, Math.log(view.zoom || 1), (view.yaw || 0) * rad, (view.pitch || 0) * rad];
+    }
+
+    /** The camera's own movement: a critically damped spring towards the view of the moment. */
+    const shot = {
+        now: [...HOME_AT, 0, 0, 0], speed: [0, 0, 0, 0, 0, 0],
+        jump(view) {
+            shot.now = view.slice();
+            shot.speed.fill(0);
+        },
+        offset(yaw, zoom) {
+            shot.now[4] += yaw;
+            shot.now[3] += Math.log(zoom);
+        },
+        follow(view, dt) {
+            const decay = Math.exp(-CAMERA_PACE * dt);
+            let moving = 0;
+            view.forEach((to, n) => {
+                const away = shot.now[n] - to, push = (shot.speed[n] + CAMERA_PACE * away) * dt;
+                shot.speed[n] = (shot.speed[n] - CAMERA_PACE * push) * decay;
+                shot.now[n] = to + (away + push) * decay;
+                moving += Math.abs(shot.now[n] - to);
+            });
+            return moving > 0.004;
+        }
+    };
+    let drift = 0;                                   // 0 to 1: how much the camera sways
+    const focus = new THREE.Vector3();
+
     function placeCamera() {
-        const azimuth = ISO_AZIMUTH + orbit.yaw + pointer.x * 0.12;
-        const elevation = Math.max(ELEVATION_MIN, Math.min(ELEVATION_MAX, ISO_ELEVATION + orbit.pitch)) - pointer.y * 0.05;
+        const [x, y, z, zoomed, yaw, pitch] = shot.now;
+        const azimuth = ISO_AZIMUTH + yaw + orbit.yaw + pointer.x * 0.12 + drift * DRIFT * Math.sin(clock * 0.32);
+        const elevation = Math.max(ELEVATION_MIN, Math.min(ELEVATION_MAX, ISO_ELEVATION + pitch + orbit.pitch)) - pointer.y * 0.05 + drift * 0.02 * Math.sin(clock * 0.23);
+        focus.set(x, y, z);
         camera.position.set(
-            TARGET.x + CAMERA_DISTANCE * Math.sin(azimuth) * Math.cos(elevation),
-            TARGET.y + CAMERA_DISTANCE * Math.sin(elevation),
-            TARGET.z + CAMERA_DISTANCE * Math.cos(azimuth) * Math.cos(elevation)
+            x + CAMERA_DISTANCE * Math.sin(azimuth) * Math.cos(elevation),
+            y + CAMERA_DISTANCE * Math.sin(elevation),
+            z + CAMERA_DISTANCE * Math.cos(azimuth) * Math.cos(elevation)
         );
-        camera.lookAt(TARGET);
+        camera.lookAt(focus);
         camera.updateMatrixWorld();
         // The lights turn with the view, as over a model on a turntable: the
         // faces in view are always the lit ones
-        const cos = Math.cos(orbit.yaw), sin = Math.sin(orbit.yaw);
+        const cos = Math.cos(orbit.yaw + yaw), sin = Math.sin(orbit.yaw + yaw);
         turned(SUN_AT, cos, sin, sun.position);
         turned(FILL_AT, cos, sin, fill.position);
         // A scene that stands off the middle of the stage swings away from
         // the camera as it turns: def.reach widens the view to keep it in
         const reach = (current && current.def.reach) || 0;
-        const zoom = 1 / (1 + (reach * (1 - cos)) / 2);
+        const zoom = Math.exp(zoomed) / (1 + (reach * (1 - cos)) / 2);
         if (Math.abs(zoom - camera.zoom) > 1e-5) {
             camera.zoom = zoom;
             camera.updateProjectionMatrix();
@@ -642,26 +788,39 @@ export function createResearchViewer(stage, topics) {
     const projected = new THREE.Vector3();
 
     function draw() {
-        if (!width) return;
+        if (!width || (current && !current.ready)) return;
         placeCamera();
         if (current) {
             const still = reduced.matches;
-            const age = clock - current.start;
-            const t = frozen !== null ? frozen : still ? current.def.poster : age % current.def.duration;
-            // The incoming scene settles onto the grid
-            const settle = still || frozen !== null ? 1 : 1 - Math.pow(1 - clamp01(age / 0.7), 3);
-            current.root.position.y = (settle - 1) * 0.6;
-            current.root.scale.setScalar((current.def.scale || 1) * (0.96 + 0.04 * settle));
+            const t = sceneTime();
+            current.root.scale.setScalar(current.def.scale || 1);
             current.root.updateMatrixWorld(true);
-            current.update(t % current.def.duration);
+            current.update(t);
+            trackBeat(t, still);
+
+            // The scan line that reveals a new scene, and the ripple a beat sends out
+            const rise = revealed * revealed * (3 - 2 * revealed);
+            reveal.constant = revealed < 1 ? -0.1 + rise * (current.def.height || 11) : 1000;
+            Object.assign(post.look, { scan: revealed < 1 ? Math.min(1, (1 - revealed) * 5) : 0, scanAt: reveal.constant });
+            post.look.edge = 0.03 + 0.09 * clamp01(shot.now[3] / 0.4);
+            post.look.scanColor.set(vars.accent).multiplyScalar(night ? 1.5 : 1);
+            shadowMaterial.opacity = (night ? LIGHT.night : LIGHT.day).shadow * rise;
+            const running = (clock - rippleAt) / 1.7, ripples = gridMaterial.uniforms;
+            ripples.uAccent.value.set(vars.accent);
+            ripples.uRipple.value = 1.5 + 9 * running;
+            ripples.uRippleAlpha.value = !still && frozen === null && running < 1 ? (night ? 0.8 : 0.7) * (1 - running) : 0;
+            wind.value = still ? 0 : clock;
 
             current.labels.forEach(label => {
                 if (label.alpha <= 0.01) return;
                 projected.copy(label.position).applyMatrix4(current.root.matrixWorld).project(camera);
                 const x = Math.round((projected.x * 0.5 + 0.5) * width * 2) / 2;
-                const y = Math.round((-projected.y * 0.5 + 0.5) * height * 2) / 2;
                 // Keep the tag inside the stage; its leader stays on the point
-                if (!label.half) label.half = label.el.offsetWidth / 2;
+                if (!label.half) {
+                    label.half = label.el.offsetWidth / 2;
+                    label.tall = label.el.offsetHeight + (label.leader ? 17 : 2);
+                }
+                const y = Math.max(label.tall, Math.min(height * 0.93, Math.round((-projected.y * 0.5 + 0.5) * height * 2) / 2));
                 const shift = Math.round(Math.max(label.half + 2 - x, Math.min(0, width - label.half - 2 - x)));
                 if (shift !== label.shift) {
                     label.shift = shift;
@@ -674,7 +833,70 @@ export function createResearchViewer(stage, topics) {
                 }
             });
         }
-        renderer.render(scene, camera);
+        post.render(scene, camera);
+    }
+
+    /** The moment of its loop the current scene is at. */
+    function sceneTime() {
+        const { def, held, start } = current;
+        const t = frozen !== null ? frozen : reduced.matches ? held ?? def.poster : clock - start;
+        return ((t % def.duration) + def.duration) % def.duration;
+    }
+
+    // ---- The beats, as buttons under the stage: the one that plays fills up,
+    // and any of them can be gone to ----------------------------------------
+    const bar = document.createElement('div');
+    bar.className = 'model-beats';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Steps of this simulation');
+    const playButton = document.createElement('button');
+    playButton.type = 'button';
+    playButton.className = 'model-play';
+    let playing = true;
+    function setPlaying(on) {
+        playing = on;
+        playButton.classList.toggle('is-paused', !on);
+        playButton.setAttribute('aria-label', on ? 'Pause the simulation' : 'Play the simulation');
+        playButton.title = on ? 'Pause' : 'Play';
+        wake();
+    }
+    playButton.addEventListener('click', () => setPlaying(!playing));
+    stage.after(bar);
+
+    function listBeats(state) {
+        state.buttons = state.beats.map(([from, to, text]) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'model-beat';
+            button.append(Object.assign(document.createElement('i'), { ariaHidden: 'true' }), text.split(' · ')[0]);
+            button.addEventListener('click', () => {
+                state.start = clock - from - 0.02;
+                state.held = from + (to - from) * 0.6;
+                wake();
+                if (!raf) draw();
+            });
+            return button;
+        });
+        bar.style.setProperty('--accent', topics[state.index].link.style.getPropertyValue('--accent'));
+        bar.replaceChildren(playButton, ...state.buttons);
+    }
+
+    function trackBeat(t, still) {
+        const at = current.beats.findIndex(([from, to]) => t >= from && t < to);
+        if (at !== current.beat) {
+            current.buttons.forEach((button, n) => {
+                button.classList.toggle('is-current', n === at);
+                if (n === at) button.setAttribute('aria-current', 'step');
+                else button.removeAttribute('aria-current');
+                button.style.removeProperty('--done');
+            });
+            if (at >= 0 && current.beat !== at) rippleAt = clock;
+            current.beat = at;
+            current.done = -1;
+        }
+        if (at < 0) return;
+        const [from, to] = current.beats[at], done = still ? 100 : Math.round((100 * (t - from)) / (to - from));
+        if (done !== current.done) current.buttons[at].style.setProperty('--done', `${(current.done = done)}%`);
     }
 
     function resize() {
@@ -682,18 +904,32 @@ export function createResearchViewer(stage, topics) {
         if (!w || !h) return;
         width = w;
         height = h;
-        const ratio = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2);
+        const ratio = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2, QUALITY[level].ratio);
         renderer.setPixelRatio(ratio);
         renderer.setSize(w, h, false);
+        post.setSize(canvas.width, canvas.height);
         gridMaterial.uniforms.uWidth.value = Math.max(1, ratio * 0.75);
         const aspect = w / h;
         const half = aspect >= 1 ? VIEW : VIEW / aspect;
-        camera.left = -half * aspect;
-        camera.right = half * aspect;
-        camera.top = half;
-        camera.bottom = -half;
+        camera.fov = (2 * Math.atan(half / CAMERA_DISTANCE) * 180) / Math.PI;
+        camera.aspect = aspect;
         camera.updateProjectionMatrix();
         if (!raf) draw();
+    }
+
+    // ---- Quality: frames that keep taking too long make the picture simpler --
+    let level = coarse ? 1 : 0, slow = 0, counted = 0;
+    if (level) post.setQuality(QUALITY[level]);
+    function pace(ms) {
+        // The first moments of a scene, when its shaders compile, do not count
+        if (revealed < 1 || ms > 250 || level === QUALITY.length - 1) return;
+        slow += ms;
+        if (++counted < 60) return;
+        if (slow / counted > SLOW_FRAME) {
+            post.setQuality(QUALITY[++level]);
+            resize();
+        }
+        slow = counted = 0;
     }
 
     // ---- The loop: runs only while the stage can be seen --------------------
@@ -703,10 +939,24 @@ export function createResearchViewer(stage, topics) {
     function frame(now) {
         raf = 0;
         if (!canRun()) return;
+        pace(now - last);
         const dt = Math.min((now - last) / 1000, 0.1);
         last = now;
-        const still = reduced.matches || frozen !== null;
+        const still = reduced.matches || frozen !== null || !playing;
         if (!still) clock += dt;
+        if (current && !current.ready) {
+            // Nothing to draw yet: present() goes on from here
+            return;
+        }
+        revealed = still ? 1 : Math.min(1, revealed + dt / REVEAL);
+        let travelling = false;
+        if (current) {
+            const view = viewAt(current, sceneTime());
+            if (reduced.matches || frozen !== null) shot.jump(view);
+            else travelling = shot.follow(view, dt);
+        }
+        const sways = still || Math.abs(orbit.toYaw) + Math.abs(orbit.toPitch) > 0.03 ? 0 : 1;
+        if (playing) drift += (sways - drift) * (1 - Math.exp(-dt * 1.2));
         const ease = 1 - Math.exp(-dt * 5);
         pointer.x += (pointer.tx - pointer.x) * ease;
         pointer.y += (pointer.ty - pointer.y) * ease;
@@ -714,7 +964,7 @@ export function createResearchViewer(stage, topics) {
         orbit.yaw += (orbit.toYaw - orbit.yaw) * follow;
         orbit.pitch += (orbit.toPitch - orbit.pitch) * follow;
         draw();
-        const settling = !!orbit.drag || Math.abs(pointer.tx - pointer.x) + Math.abs(pointer.ty - pointer.y) > 0.002
+        const settling = travelling || !!orbit.drag || Math.abs(pointer.tx - pointer.x) + Math.abs(pointer.ty - pointer.y) > 0.002
             || Math.abs(orbit.toYaw - orbit.yaw) + Math.abs(orbit.toPitch - orbit.pitch) > 0.0005;
         // A still frame needs no loop once the camera has come to rest
         if (!still || settling) raf = requestAnimationFrame(frame);
@@ -748,9 +998,19 @@ export function createResearchViewer(stage, topics) {
     document.addEventListener('visibilitychange', onVisibility);
     reduced.addEventListener('change', onMotionChange);
 
-    // A lost context comes back empty: build the scene again
+    // A lost context comes back empty: build the scene again. Some graphics
+    // drivers lose it under load, so it comes back with the simplest picture
     canvas.addEventListener('webglcontextlost', event => event.preventDefault());
     canvas.addEventListener('webglcontextrestored', () => {
+        // The skies were drawn on the graphics card, and went with it
+        Object.keys(skies).forEach(name => {
+            skies[name].dispose();
+            delete skies[name];
+        });
+        level = QUALITY.length - 1;
+        post.setQuality(QUALITY[level]);
+        applyTheme();
+        resize();
         if (!current) return;
         const index = current.index;
         disposeScene(current);
@@ -758,6 +1018,7 @@ export function createResearchViewer(stage, topics) {
         swap(index);
     });
 
+    setPlaying(true);
     applyTheme();
     resize();
 
@@ -766,6 +1027,12 @@ export function createResearchViewer(stage, topics) {
         /** Hold the current scene at one moment of its loop (null resumes). */
         seek(t) {
             frozen = t;
+            if (current && !current.ready) current.present();
+            if (current && t !== null) {
+                revealed = 1;
+                drift = 0;
+                shot.jump(viewAt(current, sceneTime()));
+            }
             draw();
             wake();
         },
@@ -773,6 +1040,7 @@ export function createResearchViewer(stage, topics) {
         orbit(yaw = 0, pitch = 0) {
             orbit.yaw = orbit.toYaw = (yaw * Math.PI) / 180;
             orbit.pitch = orbit.toPitch = Math.max(ELEVATION_MIN - ISO_ELEVATION, Math.min(ELEVATION_MAX - ISO_ELEVATION, (pitch * Math.PI) / 180));
+            if (current && frozen !== null) shot.jump(viewAt(current, sceneTime()));
             draw();
             wake();
         },
@@ -794,7 +1062,10 @@ export function createResearchViewer(stage, topics) {
             stage.removeEventListener('dblclick', onDragReset);
             stage.style.cursor = stage.style.touchAction = '';
             if (current) disposeScene(current);
-            Object.values(GEO).forEach(g => g.dispose());
+            [...Object.values(GEO), ...PANES].forEach(g => g.dispose());
+            Object.values(skies).forEach(sky => sky.dispose());
+            post.dispose();
+            bar.remove();
             Object.values(library).forEach(m => m.dispose());
             [gridMesh, shadowMesh].forEach(m => {
                 m.geometry.dispose();

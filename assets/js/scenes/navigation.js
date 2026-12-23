@@ -186,7 +186,7 @@ function build(k) {
         const plant = (x, z) => {
             mark(x, z, 0.4, 0.4);
             k.cyl(flat, 'timber', 0.2, 0.3, x, 0, z);
-            k.mesh(flat, k.GEO.blob, 'leaf', x, 0.62, z).scale.setScalar(0.36);
+            k.mesh(flat, k.GEO.bush, 'foliage', x, 0.62, z).scale.setScalar(0.4);
         };
         block('wallAlt', 0.36, 0.82, 1.5, -1.72, -0.5);                       // shelves in the store
         [-0.4, 1.4].forEach(x => block('wallAlt', 1.5, 0.78, 0.42, x, -3.25));
@@ -636,6 +636,14 @@ function build(k) {
 export const navigation = {
     duration: 28.4,
     poster: 8.6,
+    views: [
+        [0, { at: [0, 1.7, 0.2], zoom: 1.12 }],
+        [5.9, { at: [0, 1.5, 0.2], zoom: 1.2, pitch: 12 }],
+        [11, { at: [0.2, 1.2, 0.8], zoom: 1.5, yaw: -8 }],
+        [17.5, { at: [0, 2.6, 0.2], zoom: 1.02 }],
+        [21, { at: [0.8, 1.6, 0.2], zoom: 1.35, yaw: 8 }],
+        [27.2, { at: [0, 1.7, 0.2], zoom: 1.12 }]
+    ],
     scale: 1.15,
     alt: 'Two storeys of a building cut open to show their plan. The walls drop into an occupancy grid and a clearance halo grows around them; a search spreads across the grid from the robot to the lift and the shortest route snaps out of it; the robot sweeps the corridor with its LiDAR, tightens its estimate of where it is and steers round a cart that is not in the model; then it takes the lift to the next level and photographs way-points tagged to their rooms.',
     build

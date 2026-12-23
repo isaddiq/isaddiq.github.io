@@ -296,6 +296,13 @@ function build(k) {
 export const ai = {
     duration: 24,
     poster: 15.4,
+    views: [
+        [0, { at: [0.3, 3.8, 0], zoom: 1.08 }],
+        [6.4, { at: [0.6, 5, -0.6], zoom: 1.12, yaw: 10 }],
+        [12, { at: [1, 2.6, -0.4], zoom: 1.4, yaw: -8, pitch: 6 }],
+        [17.4, { at: [0.9, 2.2, 0.8], zoom: 1.32, pitch: 4 }],
+        [22.9, { at: [0.3, 3.8, 0], zoom: 1.08 }]
+    ],
     scale: 0.92,
     alt: 'A building is asked whether its escape-route doors are at least 900 mm wide. The question splits into an entity, a filter and a property; rooms and doors rise out of the building into a graph and the path from a room to the exit lights up; the escape routes are traced on the floor and each door turns green in turn, except one that is 800 mm wide; a wider door is proposed as a ghost, a reviewer approves it and the model is updated.',
     build

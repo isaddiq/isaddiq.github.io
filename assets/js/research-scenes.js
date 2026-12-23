@@ -7,7 +7,8 @@
  *
  * A scene is { duration, poster, alt, build }, with scale for one modelled at
  * full size and reach for one that needs a wider view when the stage is
- * turned (see the viewer). build(k) adds objects to k.root and returns
+ * turned (see the viewer), and views, which say where the camera looks from
+ * each moment on: [[from, { at, zoom, yaw, pitch }], ...]. build(k) adds objects to k.root and returns
  * update(t), which poses the scene for a moment t of its loop (0 to duration,
  * in seconds). update is a pure function of t: that is what makes the loop
  * seamless, lets the viewer hold a still frame (poster) under

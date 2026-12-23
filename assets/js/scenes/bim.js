@@ -100,7 +100,7 @@ function reach(y, dir, c, inset = 0) {
 // The skin's own materials, silver glass and bands; c, e, ei, r, m as in the viewer's library
 const SKIN = {
     skin: { c: ['#d5e0e8', '#1b2740'], r: 0.22 },
-    skinLit: { c: ['#d5e0e8', '#ffe3ac'], e: ['#000000', '#ffb74d'], ei: [0, 0.85], r: 0.22 },
+    skinLit: { c: ['#d5e0e8', '#4a4438'], e: ['#000000', '#ffb35c'], ei: [0, 1.25], r: 0.22 },
     band: { c: ['#eef2f5', '#7d899b'], r: 0.55 },
     seam: { c: ['#7f8fa0', '#111a2b'], r: 0.5 }
 };
@@ -122,7 +122,19 @@ function build(k) {
     const B1 = 1, B2 = 6.5, B3 = 12, B4 = 17.5, END = 23;   // the four beats; the building rests before and after
     const levels = [];
     // Everything above this plane is cut away in the documentation beat
-    const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1000);
+    // (in the shaders, and not as a clipping plane of three.js, whose programs
+    // cannot be compiled ahead of the first frame), and casts no shadow
+    const cut = { value: 1000 };
+    const cutAway = shader => {
+        shader.uniforms.uCut = cut;
+        shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying float vLevel;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLevel = (modelMatrix * vec4(transformed, 1.0)).y;');
+        shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying float vLevel;\nuniform float uCut;')
+            .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vLevel > uCut) discard;');
+    };
+    const cutShadow = k.patch(k.own(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })), 'cut', cutAway);
     const TCX = -2, TCZ = -1.3;                            // the tower's axis, towards the back of the podium
 
     const lit = n => ((n * 7 + 3) % 5 > 1 ? 'glassLit' : 'glass');
@@ -152,9 +164,22 @@ function build(k) {
         return mesh;
     };
     const custom = {};
+    // The lit windows of the tower are not all as bright, and each is brightest
+    // at its ceiling; plain evens them out while the facades carry the sun
+    const plain = { value: 0 };
+    const offices = shader => {
+        shader.uniforms.uPlain = plain;
+        shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nattribute vec2 aOffice;\nvarying vec2 vOffice;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOffice = aOffice;');
+        shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying vec2 vOffice;\nuniform float uPlain;')
+            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= mix(vOffice.x * (0.3 + 0.7 * vOffice.y * vOffice.y), 1.0, uPlain);');
+    };
     const skinMaterial = (name, extra = {}) => {
         const def = SKIN[name];
-        return k.standard(def.c, { roughness: def.r, metalness: def.m || 0, side: THREE.DoubleSide, ...extra }, { e: def.e, ei: def.ei });
+        const material = k.standard(def.c, { roughness: def.r, metalness: def.m || 0, side: THREE.DoubleSide, ...extra }, { e: def.e, ei: def.ei });
+        return name === 'skinLit' ? k.patch(material, 'offices', offices) : material;
     };
     const source = name => custom[name] || (custom[name] = skinMaterial(name));
 
@@ -245,7 +270,7 @@ function build(k) {
     const towerQty = { plates: 0, glass: 0, column: 0, members: 0, member: 0 };
 
     // Surfaces of the skin, as triangles with normals, in buckets by material
-    const bucket = () => ({ p: [], n: [], area: 0 });
+    const bucket = () => ({ p: [], n: [], office: [], area: 0 });
     const PA = [0, 0, 0], PB = [0, 0, 0], PC = [0, 0, 0], E = 1e-3;
     const vertex = (F, y, f, b) => {
         F(y + E, f, PB);
@@ -273,6 +298,7 @@ function build(k) {
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3));
         geometry.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3));
+        if (b.office.length) geometry.setAttribute('aOffice', new THREE.Float32BufferAttribute(b.office, 2));
         return k.mesh(g, geometry, material);
     };
     /** A surface on the plan: s and inset as functions of height and of the fraction across. */
@@ -312,6 +338,10 @@ function build(k) {
                 hash = Math.imul(hash ^ (hash >>> 15), 0xc2b2ae35);
                 const on = ((hash ^ (hash >>> 13)) >>> 0) % 100 < (crown ? 75 : 42);
                 quad(set[h][!row.glass ? 'band' : on ? 'skinLit' : 'skin'], F, row.y0, row.y1, c / cols, (c + 1) / cols);
+                if (row.glass && on) {
+                    const bright = 0.35 + 0.85 * (((hash >>> 7) & 255) / 255);
+                    set[h].skinLit.office.push(bright, 0, bright, 1, bright, 0, bright, 0, bright, 1, bright, 1);
+                }
             }
         }
     });
@@ -510,7 +540,7 @@ function build(k) {
     // in place of the shared ones: a class can then fade, take a tint or be
     // cut by the section plane without touching the rest. The quantities of
     // the 5D beat are measured from the same elements.
-    const named = new Map(['concrete', 'coping', 'wall', 'roof', 'paving', 'dark', 'glass', 'glassLit', 'timber', 'metal', 'steel', 'leaf', 'leafDark', 'trunk']
+    const named = new Map(['concrete', 'coping', 'wall', 'roof', 'paving', 'dark', 'glass', 'glassLit', 'timber', 'metal', 'steel', 'leaf', 'leafDark', 'foliage', 'foliageDark', 'trunk']
         .map(name => [k.mat(name), name]));
     Object.keys(custom).forEach(name => named.set(custom[name], name));
     const variants = [], byKey = {};
@@ -519,9 +549,9 @@ function build(k) {
         const glazed = GLAZED.has(name) && (kind === 'curtain' || kind === 'opening');
         const key = `${kind}|${glazed ? face : ''}|${name}`;
         if (!byKey[key]) {
-            const extra = { transparent: true, clippingPlanes: [cut], clipShadows: true };
+            const extra = { transparent: true };
             byKey[key] = {
-                material: SKIN[name] ? skinMaterial(name, extra) : k.mat(name, extra),
+                material: k.patch(SKIN[name] ? skinMaterial(name, extra) : k.mat(name, extra), 'cut', cutAway),
                 kind, face: glazed ? face : -1, base: new THREE.Color(), glow: new THREE.Color(), ei: 0
             };
             variants.push(byKey[key]);
@@ -536,9 +566,10 @@ function build(k) {
             if (name) {
                 o.material = variant(kind, face, name);
                 o.castShadow = true;
+                o.customDepthMaterial = cutShadow;
                 o.userData.kind = kind;
                 if (kind !== 'planting') l.meshes.push([o, o.material]);
-                if (o.geometry === k.GEO.box) {
+                if (o.geometry.userData.box) {
                     if (o.userData.plate) boxQty.slab += o.scale.x * o.scale.z;
                     else if (kind === 'column') {
                         boxQty.columns++;
@@ -569,8 +600,8 @@ function build(k) {
         k.color(['#ef6c2a', '#ff8f4d'], WARM);
         k.color(['#ece6d8', '#d8d6d0'], MILD);
         k.color(['#3f86d6', '#5aa2ee'], COOL);
-        hotGlow = night ? 0.9 : 0.2;
-        sunGlow = night ? 0.75 : 0.12;
+        hotGlow = night ? 0.6 : 0.2;
+        sunGlow = night ? 0.3 : 0.12;
     });
 
     // Overlays are drawn last, over whatever of the building is translucent
@@ -831,7 +862,7 @@ function build(k) {
 
         // ---- Beat 2: the section plane comes down, and the plan is drawn from the cut
         const cutY = track([[0.25, SKY], [1.45, CUT], [4.5, CUT], [5.3, SKY]], u2);
-        cut.constant = k.root.position.y + k.root.scale.y * cutY;
+        cut.value = k.root.position.y + k.root.scale.y * cutY;
         const cutting = pulse(u2, 0.15, 5.4, 0.25);
         section.visible = cutting > 0.01;
         section.position.y = cutY;
@@ -901,6 +932,7 @@ function build(k) {
         sunMaterial.opacity = energy;
         sunPath.opacity = 0.5 * energy;
         energyTag.show(pulse(u4, 3.1, 5.25, 0.25));
+        plain.value = energy;
 
         // ---- Every material of the building, from t alone
         variants.forEach(v => {
@@ -939,6 +971,16 @@ function build(k) {
 export const bim = {
     duration: 24,
     poster: 10.4,
+    views: [
+        [0, { at: [0.6, 5.7, 0.6], zoom: 0.92 }],
+        [1, { at: [1.6, 3.1, 1.2], zoom: 2.2, yaw: -10, pitch: -5 }],
+        [5.9, { at: [0.6, 5.7, 0.6], zoom: 0.92 }],
+        [8, { at: [1.5, 1.5, -1.2], zoom: 1.65, pitch: 9 }],
+        [10.9, { at: [0.6, 5.7, 0.6], zoom: 0.92 }],
+        [12, { at: [0.6, 5.7, 0.6], zoom: 0.94, yaw: 14 }],
+        [17.3, { at: [0.6, 5.5, 0.6], zoom: 0.9 }],
+        [23, { at: [0.6, 5.7, 0.6], zoom: 0.92 }]
+    ],
     scale: 0.38,
     reach: 0.16,
     alt: 'One model of a supertall after Seoul\'s Lotte World Tower, a tapering, seamed tower of silver glass rising from a podium to an open lattice lantern, yields four outputs in turn: a clash between a duct and a beam on an office floor is found and resolved, the floor plan is cut from the tower and drawn beside it, slabs, mega columns, curtain wall and steel members are measured and priced, and the programme, zone by zone, and the solar exposure of the glazing are played over the facade.',

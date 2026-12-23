@@ -1155,6 +1155,89 @@ body {
   content: none;
 }
 
+/* Under the stage: a pause button, and the beats of the simulation, any of
+   which can be gone to. The dot of the one that plays fills up like a clock. */
+.model-beats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px var(--space-1);
+  min-height: 30px;
+}
+
+.model-beat,
+.model-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-stretch: var(--cond);
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.model-beat:hover,
+.model-play:hover,
+.model-beat.is-current {
+  color: var(--text-primary);
+}
+
+.model-beat.is-current {
+  font-weight: 700;
+}
+
+.model-beat i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: conic-gradient(currentColor var(--done, 0%), transparent 0);
+  opacity: 0.55;
+}
+
+.model-beat.is-current i {
+  opacity: 1;
+}
+
+/* Pause: two bars. Play: a triangle */
+.model-play::before {
+  content: "";
+  width: 10px;
+  height: 12px;
+  background: linear-gradient(90deg, currentColor 35%, transparent 0 65%, currentColor 0);
+}
+
+.model-play.is-paused::before {
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+@media (max-width: 480px) {
+  .model-beats {
+    gap: 0;
+  }
+
+  .model-beat,
+  .model-play {
+    gap: 5px;
+    padding: 4px 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .model-play {
+    display: none;
+  }
+}
+
 /* Without WebGL the stage shows the picture of the interest in focus */
 .model-fallback {
   position: absolute;

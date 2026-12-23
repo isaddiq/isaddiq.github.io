@@ -185,7 +185,7 @@ export function building(k, o) {
     const bed = tagged(k.group(g, -0.2, BASE, D / 2 + 0.52), 'site');
     k.box(bed, mat('concrete'), W - 1.2, 0.22, 0.42);
     for (let n = 0; n < nx * 2; n++) {
-        const shrub = k.mesh(bed, k.GEO.blob, mat(n % 3 ? 'leaf' : 'leafDark'), -W / 2 + 1.2 + n * ((W - 2.4) / (nx * 2 - 1)), 0.36, 0);
+        const shrub = k.mesh(bed, k.GEO.bush, mat(n % 3 ? 'foliage' : 'foliageDark'), -W / 2 + 1.2 + n * ((W - 2.4) / (nx * 2 - 1)), 0.36, 0);
         shrub.scale.set(0.34, 0.27 + (n % 2) * 0.06, 0.26);
     }
 
@@ -234,15 +234,17 @@ export function building(k, o) {
     return b;
 }
 
-/** A broadleaf tree: trunk and three masses of foliage. */
+/** A broadleaf tree: a trunk with its limbs, and a crown of leaves. */
 export function tree(k, parent, x, z, size = 1) {
     const g = k.group(parent, x, 0, z);
     k.cyl(g, 'trunk', 0.11 * size, 1.5 * size);
-    [[0, 2.1, 0, 1.05, 'leaf'], [0.55, 1.75, 0.3, 0.75, 'leafDark'], [-0.5, 1.7, -0.25, 0.8, 'leaf'], [0.1, 2.75, -0.1, 0.7, 'leaf']]
-        .forEach(([dx, y, dz, r, material]) => {
-            const blob = k.mesh(g, k.GEO.blob, material, dx * size, y * size, dz * size);
-            blob.scale.setScalar(r * size);
-        });
+    k.bars(g, 'trunk', 0.09 * size, [[0, 1.2, 0, 0.5, 1.8, 0.28], [0, 1.1, 0, -0.45, 1.75, -0.22], [0, 1.4, 0, 0.1, 2.6, -0.1]].map(s => s.map(v => v * size)));
+    // Dark masses inside, so that no sky shows through the leaves
+    [[0, 2.1, 0, 0.8], [0.55, 1.75, 0.3, 0.56], [-0.5, 1.7, -0.25, 0.6], [0.1, 2.75, -0.1, 0.5]]
+        .forEach(([dx, y, dz, r]) => k.mesh(g, k.GEO.blob, 'leafDark', dx * size, y * size, dz * size).scale.setScalar(r * size));
+    const crown = k.mesh(g, k.GEO.crown, x + z > 2 ? 'foliageDark' : 'foliage', 0, 0, 0);
+    crown.scale.setScalar(size);
+    crown.rotation.y = x * 1.7 + z;
     return g;
 }
 
@@ -355,7 +357,7 @@ export function boxEdges(k, object, keep) {
     const points = [];
     object.updateWorldMatrix(true, true);
     object.traverse(o => {
-        if (!o.isMesh || o.geometry !== k.GEO.box || (keep && !keep(o))) return;
+        if (!o.isMesh || !o.geometry.userData.box || (keep && !keep(o))) return;
         for (let j = 0; j < source.count; j++) {
             v0.fromBufferAttribute(source, j).applyMatrix4(o.matrixWorld);
             points.push(v0.x, v0.y, v0.z);
@@ -370,7 +372,7 @@ export function boxShell(k, object, keep) {
     const position = [], indices = [];
     object.updateWorldMatrix(true, true);
     object.traverse(o => {
-        if (!o.isMesh || o.geometry !== k.GEO.box || (keep && !keep(o))) return;
+        if (!o.isMesh || !o.geometry.userData.box || (keep && !keep(o))) return;
         const offset = position.length / 3;
         for (let j = 0; j < source.count; j++) {
             v0.fromBufferAttribute(source, j).applyMatrix4(o.matrixWorld);

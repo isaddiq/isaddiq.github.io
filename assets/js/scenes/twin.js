@@ -134,7 +134,7 @@ function build(k) {
             if (level < 0.5) shade.lerpColors(cool, mild, level * 2);
             else shade.lerpColors(mild, warm, level * 2 - 1);
             zone.material.color.copy(shade);
-            zone.material.opacity = 0.62 * mirrored;
+            zone.material.opacity = (k.night ? 0.1 + 0.36 * level : 0.62) * mirrored;
             const sending = pulse(t, B1 + 0.3, END, 0.6);
             zone.packets.forEach((packet, m) => {
                 const beat = (t / 1.5 + m / 2 + n * 0.137) % 1;
@@ -202,7 +202,7 @@ function build(k) {
         nowTag.show(pulse(t, B2 + 0.5, B4 + 0.3, 0.4));
         unitTag.set('Air handling unit', `Cooling at ${clock(hour)} · ${load(hour, acted).toFixed(1)} kW`)
             .at(UNIT.x, 2.1, UNIT.z).show(pulse(t, B2 + 2.6, B4 + 0.3, 0.4));
-        twin.line.opacity = (k.night ? 0.45 : 0.8) + 0.1 * Math.sin((t / 4) * TAU);
+        twin.line.opacity = (k.night ? 0.34 : 0.8) + 0.1 * Math.sin((t / 4) * TAU);
         caption(t);
     };
 }
@@ -210,6 +210,13 @@ function build(k) {
 export const twin = {
     duration: 24,
     poster: 10.6,
+    views: [
+        [0, { at: [0, 4.7, 0], zoom: 1 }],
+        [7, { at: [0.6, 6.2, -0.2], zoom: 1.3, yaw: -10 }],
+        [12.2, { at: [0.2, 4.4, 0.3], zoom: 1.12, yaw: 6 }],
+        [19, { at: [-0.8, 2.6, 1.4], zoom: 1.5, yaw: 8 }],
+        [22.7, { at: [0, 4.7, 0], zoom: 1 }]
+    ],
     scale: 0.68,
     alt: 'A building with its digital twin held above it as a hologram. Sensor readings rise from the rooms and colour the twin as a heat map; the twin alone runs forward from noon to three o\'clock and shows one zone overheating; a command travels back down, blinds lower on the facade, the fan speeds up and the forecast cools; then a vibration fault is highlighted in the twin and a technician follows a guided path to the unit and closes the work order.',
     build

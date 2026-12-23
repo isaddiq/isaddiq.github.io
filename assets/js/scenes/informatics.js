@@ -487,6 +487,14 @@ function build(k) {
 export const informatics = {
     duration: 24.3,
     poster: 9.6,
+    views: [
+        [0, { at: [0, 3.6, 0], zoom: 1.04 }],
+        [1, { at: [-0.6, 5, -0.8], zoom: 1.2, yaw: -8 }],
+        [6.4, { at: [-1.2, 3.6, -1.2], zoom: 1.4, yaw: 12 }],
+        [12, { at: [1.4, 3.6, 0.6], zoom: 1.2, yaw: -4 }],
+        [17.8, { at: [-1.9, 1.3, 2.9], zoom: 1.25, pitch: 10 }],
+        [23.2, { at: [0, 3.6, 0], zoom: 1.04 }]
+    ],
     scale: 0.74,
     reach: 0.1,
     alt: 'A concrete frame under construction with a tower crane. A drone flies a lawnmower path over the frame and its scan builds up as a point cloud; the cloud is checked against the model storey by storey, built elements turning green and two late slab bays orange, with the third level at 82 per cent and four days behind; the crane hook draws its path with a cycle timer, a truck is logged at the gate and a worker under the load trips a geofence that holds the crane; and planned and actual S-curves are drawn on the ground, ending at a forecast finish date.',

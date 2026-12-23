@@ -51,6 +51,8 @@ A modern, responsive academic portfolio website showcasing the research, publica
 |   |   |-- citation.js         # BibTeX, shared by the page and build-pages.mjs
 |   |   |-- script.js           # JSON fetching, tab routing, modals, and theme toggles
 |   |   |-- research-viewer.js  # 3D viewer of the research interests (ES module, loaded on demand)
+|   |   |-- research-post.js    # The viewer's finishing passes: contact shadows, glow, tone mapping
+|   |   |-- research-look.js    # The viewer's sky, rooms behind windows, and trees
 |   |   |-- research-scenes.js  # The list of the nine simulations the viewer plays
 |   |   `-- scenes/             # One file per simulation, plus what they share (props.js, overlays.js)
 |   |-- vendor/

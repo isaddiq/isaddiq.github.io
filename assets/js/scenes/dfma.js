@@ -339,7 +339,7 @@ function build(k) {
         });
         stationTags.forEach(tag => tag.show(pulse(u2, 0.2, 5.3, 0.3)));
         const since = [0.2, 2, 3.7][station], hours = Math.min(TAKT, ((u2 - since) / 1.5) * TAKT);
-        lineTag.set('Module M-24', `Station ${station + 1} of 3 · ${Math.floor(hours)}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')} of the ${TAKT}:00 h takt`)
+        lineTag.set('Module M-24', `Station ${station + 1} of 3 · ${Math.floor(hours)}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')} of the ${TAKT}:00 h takt`).at(lineX, 0.1, LINE + 4.4)
             .show(pulse(u2, 0.4, 5.2, 0.3));
 
         // ---- Beat 3: onto the trailer, and through the gauge of the road
@@ -419,6 +419,14 @@ function build(k) {
 export const dfma = {
     duration: 24.5,
     poster: 3.6,
+    views: [
+        [0, { at: [0, 3.1, 0], zoom: 1.02 }],
+        [1, { at: [3.6, 4.2, -1.6], zoom: 1.35, yaw: -8 }],
+        [6.3, { at: [-3.6, 1.7, -0.2], zoom: 1.8, yaw: 10 }],
+        [12, { at: [0.4, 1.7, 2.8], zoom: 1.75, yaw: -6 }],
+        [17.4, { at: [3.2, 3.2, 0.6], zoom: 1.25, yaw: -6 }],
+        [23.2, { at: [0, 3.1, 0], zoom: 1.02 }]
+    ],
     scale: 0.58,
     reach: 0.12,
     alt: 'A four-storey building of factory-made modules. It pulls apart into its kit of 24 modules of three types, bolt-on panels and plant pods; the last module passes three stations under an open factory frame, gaining its frame, a services pod and its facade to a takt-time counter; it travels by truck through a wire-frame gauge of the road envelope with its lifting points and centre of gravity marked; and a mobile crane, with its capacity rings on the ground, sets it into the last place, where the connection plates engage and the days-on-site counter stops.',

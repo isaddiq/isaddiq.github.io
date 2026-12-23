@@ -48,7 +48,7 @@ function build(k) {
         if (name === 'paving') return name;
         if (!cut[name]) {
             cut[name] = k.mat(name, {});
-            cut[name].onBeforeCompile = seeThrough;
+            k.patch(cut[name], 'cone', seeThrough);
         }
         return cut[name];
     };
@@ -283,6 +283,14 @@ function build(k) {
 export const xr = {
     duration: 24.5,
     poster: 3.4,
+    views: [
+        [0, { at: [0, 2.9, 0], zoom: 1.12 }],
+        [1, { at: [1.8, 1.7, 1.6], zoom: 2, yaw: -8 }],
+        [6.6, { at: [1, 1.8, 1.4], zoom: 2.3, yaw: 8, pitch: -6 }],
+        [12, { at: [1.1, 2, 1.9], zoom: 1.75, yaw: 12, pitch: -3 }],
+        [17.6, { at: [0.8, 2.2, 0.8], zoom: 1.15 }],
+        [23, { at: [0, 2.9, 0], zoom: 1.12 }]
+    ],
     alt: 'A worker in a headset stands before a finished building. Inside the cone of the headset\'s view only, the wall turns see-through and shows the duct, pipes and cable tray behind it; a holographic door is laid over the real opening and the 80 mm between them is dimensioned and flagged; a translucent colleague appears beside the worker, points, and drops an issue pin that both can see; then the whole building shrinks to a 1:20 model on a table with people round it, and grows back to full size.',
     build
 };

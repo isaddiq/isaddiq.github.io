@@ -51,7 +51,7 @@ function build(k) {
                 break;
             }
         }
-        const isGlass = glass.includes(o.material), isBox = o.geometry === k.GEO.box;
+        const isGlass = glass.includes(o.material), isBox = !!o.geometry.userData.box;
         const lines = new THREE.LineSegments(isBox ? k.GEO.wire : k.own(new THREE.WireframeGeometry(o.geometry)), triangles);
         lines.visible = false;
         o.add(lines);
@@ -285,6 +285,14 @@ function build(k) {
 export const interop = {
     duration: 24.3,
     poster: 4.8,
+    views: [
+        [0, { at: [0, 4, 0], zoom: 1.06 }],
+        [1, { at: [0, 4.4, -0.4], zoom: 1.18, yaw: -12 }],
+        [6.4, { at: [0, 4.4, -0.4], zoom: 1.18, yaw: 12 }],
+        [12, { at: [0, 3.8, 0.2], zoom: 1.04 }],
+        [17.9, { at: [0.4, 4, 0.2], zoom: 1.2, yaw: 8 }],
+        [23.2, { at: [0, 4, 0], zoom: 1.06 }]
+    ],
     scale: 0.8,
     alt: 'A building model on its journey between formats. First it is shown as three layers: its geometry, a property card on each element and threads for what contains what. A plain mesh export keeps the shell and lets the cards drop away. A mapped export links each class across, rights the model from Z-up to Y-up, converts millimetres to metres and reconnects the threads. Last, a wall moved 200 mm in the game engine returns to the BIM, matched by its GUID.',
     build
