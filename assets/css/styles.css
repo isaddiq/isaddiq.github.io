@@ -284,6 +284,38 @@ body::after {
     linear-gradient(to top, rgba(126, 160, 214, 0.2), rgba(126, 160, 214, 0.06) 22%, transparent 42%);
 }
 
+/* Two Earths about to collide, hanging in the sky left of the page. A still
+   picture rendered from NASA's Blue Marble, Black Marble and cloud maps, so it
+   costs no script or animation, and the light theme never downloads it. Its
+   size follows the margin (the space beside the 1128px column). The box is
+   wider than the picture so the glow behind it can fade into the stars. */
+html[data-theme="dark"]::after {
+  --margin: calc(50vw - 564px);
+  --earths: max(100px, min(0.48 * var(--margin), 0.22 * (100vh - 150px)));
+  --center: calc(0.49 * var(--margin));
+  content: "";
+  position: fixed;
+  z-index: -1;
+  top: calc(var(--header-height) + 0.26 * (100vh - var(--header-height)));
+  left: var(--center);
+  width: calc(1.8 * var(--earths));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background:
+    url("../images/sky/incursion.webp") center / 55.56% auto no-repeat,
+    radial-gradient(closest-side, rgba(255, 122, 72, 0.2), rgba(214, 84, 84, 0.09) 45%, transparent);
+}
+
+/* No empty margin here: smaller, at the edge and faint behind the text */
+@media (max-width: 1399.98px) {
+  html[data-theme="dark"]::after {
+    --earths: 84px;
+    --center: 28px;
+    opacity: 0.3;
+  }
+}
+
 h1,
 h2,
 h3,
@@ -4000,6 +4032,7 @@ ol.page-list {
     background: #fff;
   }
 
+  html[data-theme="dark"]::after,
   body::before,
   body::after {
     display: none;

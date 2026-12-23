@@ -174,6 +174,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 The moon in the dark theme (`assets/images/sky/moon.svg`) is drawn from the Lunar Reconnaissance Orbiter color map in the [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), NASA's Scientific Visualization Studio.
 
+The two colliding Earths in the dark theme (`assets/images/sky/incursion.webp`) are rendered from NASA Earth Observatory's Blue Marble, Black Marble and Blue Marble cloud maps.
+
 ---
 
 <div align="center">
