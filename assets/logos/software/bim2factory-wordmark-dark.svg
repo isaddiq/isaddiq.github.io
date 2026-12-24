@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 80" width="392" height="80" role="img" aria-labelledby="title">
+  <title id="title">BIM2Factory</title>
+  <g transform="translate(4 4) scale(.75)">
+  <rect x=".5" y=".5" width="95" height="95" rx="21.5" fill="#2A2320" stroke="#5A4A41"/>
+  <rect x="45" y="58" width="33" height="19" rx="2.5" fill="none" stroke="#F3E9E1" stroke-width="5"/>
+  <path d="M61.5 60v15" stroke="#F3E9E1" stroke-width="4"/>
+  <path d="M17 77h22" stroke="#FF8A3D" stroke-width="7" stroke-linecap="round"/>
+  <path d="M28 74V60L35 32 57 29" fill="none" stroke="#FF8A3D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="28" cy="58" r="3.4" fill="#2A2320"/><circle cx="35" cy="32" r="3.4" fill="#2A2320"/>
+  <path d="M57 29l5 12" stroke="#FF8A3D" stroke-width="6" stroke-linecap="round"/>
+  <path d="M63.5 47.5v4.5M56.5 47l-3 3.500M70.500 46l3.500 2.500" stroke="#FFD166" stroke-width="3.200" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(88 12)" fill-rule="evenodd">
+    <path fill="#F2F0EE" d="M0 0h13c7.4 0 11.4 3.4 11.4 9.1 0 3.8-1.9 6.5-5 7.8 4.6 1.2 7 4.3 7 8.9 0 6.5-4.6 10.2-12.4 10.2H0Zm6.6 5.7v8.9h5.9c3.5 0 5.4-1.6 5.4-4.5 0-2.8-1.9-4.4-5.4-4.4Zm0 14.4v10.2h6.8c4.1 0 6.2-1.8 6.2-5.1 0-3.2-2.1-5.1-6.2-5.1ZM32 0h6.7v36H32ZM46.2 0h7.2l9.4 19L72.2 0h7.2v36h-6.5V11.7l-8.1 16.1h-4L52.7 11.7V36h-6.5ZM86 5.5C89 1.6 93.3-.5 98.4-.5c7.1 0 11.8 4 11.8 10 0 5.1-2.7 8-7.5 12.5l-8.8 8.2h16.7V36H85.2v-5.2l13.1-12.6c3.6-3.5 5.3-5.3 5.3-8.1 0-3-2.1-4.7-5.4-4.7-3.2 0-5.6 1.5-7.9 4.1Z"/>
+    <text x="112" y="36" fill="#FF9D5C" font-family="'IBM Plex Sans', 'Segoe UI', sans-serif" font-size="50" font-weight="600" letter-spacing="-1">Factory</text>
+  </g>
+  <text x="88" y="68" fill="#B5AEA8" font-family="'IBM Plex Sans', 'Segoe UI', sans-serif" font-size="14" font-weight="500">From IFC model to robotic factory</text>
+</svg>
