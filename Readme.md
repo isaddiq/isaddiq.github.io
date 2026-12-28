@@ -43,7 +43,6 @@ A modern, responsive academic portfolio website showcasing the research, publica
 |   `-- workflows/
 |       `-- update-scholar.yml  # Runs that script every hour
 |-- assets/
-|   |-- cv/                 # The CV offered on Home; replace the PDF to update it
 |   |-- fonts/              # Archivo variable webfont (self-hosted)
 |   |-- css/
 |   |   `-- styles.css      # CSS variables, layouts, and animations

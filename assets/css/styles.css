@@ -728,8 +728,7 @@ dd,
   color: var(--text-primary);
 }
 
-.scopus-letter,
-.cv-letter {
+.scopus-letter {
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -785,7 +784,6 @@ dd,
   color: var(--brand-ink, #ffffff);
 }
 
-.social-icon.cv { --brand: #d32f2f; }
 .social-icon.linkedin { --brand: #0a66c2; }
 .social-icon.github { --brand: #181717; }
 .social-icon.scholar { --brand: #4285f4; }
@@ -795,7 +793,6 @@ dd,
 .social-icon.youtube { --brand: #ff0000; }
 .social-icon.flag-counter-icon { --brand: var(--success-color); }
 
-[data-theme="dark"] .social-icon.cv { --brand: #ff5c5c; --brand-ink: #0d1830; }
 [data-theme="dark"] .social-icon.linkedin { --brand: #4a9be8; --brand-ink: #0d1830; }
 [data-theme="dark"] .social-icon.github { --brand: #e6edf3; --brand-ink: #0d1830; }
 [data-theme="dark"] .social-icon.scholar { --brand: #6ea1f7; --brand-ink: #0d1830; }
