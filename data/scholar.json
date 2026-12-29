@@ -1,19 +1,19 @@
 {
-  "citations": 173,
-  "hIndex": 6,
+  "citations": 177,
+  "hIndex": 7,
   "i10Index": 5,
   "scholarId": "wMH9sSgAAAAJ",
   "profileUrl": "https://scholar.google.com/citations?user=wMH9sSgAAAAJ&hl=en",
-  "updated": "2026-12-24",
+  "updated": "2026-12-29",
   "papers": [
     {
       "title": "Advancing BIM and game engine integration in the AEC industry: Innovations, challenges, and future directions",
-      "citations": 51,
+      "citations": 52,
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=6336344139067388383"
     },
     {
       "title": "Data-driven integration framework for four-dimensional building information modeling simulation in modular construction: A case study approach",
-      "citations": 33,
+      "citations": 34,
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=10613640687524639937"
     },
     {
@@ -28,7 +28,7 @@
     },
     {
       "title": "Semantic-enriched framework for asynchronous bidirectional BIM data exchange with immersive visualization platform",
-      "citations": 13,
+      "citations": 14,
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=16989541369909133627"
     },
     {
@@ -38,7 +38,7 @@
     },
     {
       "title": "Cross-platform framework for semantic BIM-to-XR data exchange in immersive construction informatics",
-      "citations": 6,
+      "citations": 7,
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=12353156803235246799"
     },
     {
